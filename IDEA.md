@@ -1,3 +1,13 @@
+🍷 „Thirst & Empty-Glass Radar“ (ფულის მბეჭდავი AI), 
+⌚ „Smartwatch / AirPods Whisper Mode“:
+🖤 „Smart View Black Box“ (Hardware Appliance):  
+☁️ „CEO Multi-Branch War Room“ (app.smartview.ge):
+🤖 „Monday Morning AI CFO“ (ყოველკვირეული ფულის რეჩი):
+
+
+
+
+
 # Smart View AI — Restaurant Spatial Vision & Waiter Intelligence Platform
 
 > **LLM Context Document:** Keep this file synchronized with `backend/` and `frontend/`. It documents both **implemented architecture & invariants** (do not regress) and **next milestones**.

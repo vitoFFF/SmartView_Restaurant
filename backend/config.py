@@ -8,9 +8,9 @@ from pydantic import BaseModel, Field
 
 BACKEND_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BACKEND_DIR.parent
-MODELS_DIR = Path("models")
-VIDEOS_DIR = Path("videos")
-HISTORY_DIR = Path("history")
+MODELS_DIR = ROOT_DIR / "models"
+VIDEOS_DIR = ROOT_DIR / "videos"
+HISTORY_DIR = ROOT_DIR / "history"
 DB_PATH = HISTORY_DIR / "saloon.db"
 LEGACY_HISTORY_PATH = HISTORY_DIR / "dining_history.json"
 SETTINGS_PATH = BACKEND_DIR / "settings.json"

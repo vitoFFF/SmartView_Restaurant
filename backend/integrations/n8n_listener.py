@@ -96,7 +96,7 @@ class N8nListener:
         )
 
     def _on_table_needs_cleaning(self, event: TableNeedsCleaning) -> None:
-        tbl = self._find_table(event.table_id) or {}
+        full_b64, crop_b64, cid, station = self._capture_snapshots(event.table_id)
         self.dispatch_alert_async(
             event="NEEDS_CLEANING",
             table_id=event.table_id,
@@ -104,8 +104,10 @@ class N8nListener:
             message=f"🧹 {event.table_name}: Guests vacated. Table needs busboy reset.",
             elapsed_seconds=0,
             people_count=0,
-            camera_id=str(tbl.get("camera_id") or "default"),
-            station=str(tbl.get("station") or "Main Hall"),
+            full_image_base64=full_b64,
+            crop_image_base64=crop_b64,
+            camera_id=cid,
+            station=station,
         )
 
     def _on_guest_summoned(self, event: GuestSummonedWaiter) -> None:
@@ -150,6 +152,9 @@ class N8nListener:
                 if now - last_time < self.cooldown_sec:
                     return False
             self._last_dispatch[cooldown_key] = now
+            if len(self._last_dispatch) > 512:
+                cutoff = now - max(self.cooldown_sec * 4.0, 300.0)
+                self._last_dispatch = {k: v for k, v in self._last_dispatch.items() if v >= cutoff}
             current_url = self.webhook_url
 
         payload = {

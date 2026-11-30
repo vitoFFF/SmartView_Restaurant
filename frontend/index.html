@@ -750,6 +750,7 @@
 
     var smoothBoxes = {};
     var animLoopStarted = false;
+    var overlayAnimUntil = 0;
     var matrixTimer = null;
     var lastMatrixSig = '';
 
@@ -1069,6 +1070,7 @@
     window.toggleTrackers = function () {
       state.showTrackers = !state.showTrackers;
       localStorage.setItem('saloon_trackers', state.showTrackers ? 'true' : 'false');
+      overlayAnimUntil = performance.now() + 260;
       syncTrackersUi();
       drawLiveOverlay();
     };
@@ -1595,8 +1597,19 @@
     function startOverlayLoop() {
       if (animLoopStarted) return;
       animLoopStarted = true;
-      (function tick() {
-        if (state.tab === 'dashboard' && state.floorView === 'live' && state.showTrackers && !state.annotatedStream) {
+      var lastDrawTs = 0;
+      (function tick(now) {
+        var ts = now || performance.now();
+        if (
+          !document.hidden &&
+          state.tab === 'dashboard' &&
+          state.floorView === 'live' &&
+          state.showTrackers &&
+          !state.annotatedStream &&
+          ts <= overlayAnimUntil &&
+          (ts - lastDrawTs) >= 32
+        ) {
+          lastDrawTs = ts;
           drawLiveOverlay();
         }
         requestAnimationFrame(tick);
@@ -2895,6 +2908,7 @@
 
       S.connectWS(function (data) {
         state.tables = data.tables || [];
+        overlayAnimUntil = performance.now() + 260;
         if (data.operation_mode && data.operation_mode !== state.operationMode) {
           state.operationMode = data.operation_mode;
           syncOpModePill();

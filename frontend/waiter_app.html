@@ -217,7 +217,8 @@
       return state.tables.map(function (tbl) {
         var meta = state.metaById[tbl.id] || {};
         return Object.assign({}, tbl, {
-          station: meta.station || 'Main Hall',
+          camera_id: tbl.camera_id || meta.camera_id || 'default',
+          station: meta.station || tbl.station || 'Main Hall',
           capacity: Number(meta.capacity) || 4
         });
       }).filter(function (tbl) {
@@ -302,7 +303,7 @@
                   '<div class="font-mono-lux font-bold text-base" style="color:var(--amber);">' + S.fmtElapsed(tbl.elapsed_seconds || 0) + '</div>' +
                 '</div>' +
                 (expanded
-                  ? '<div class="rounded-xl overflow-hidden aspect-video" style="border:1px solid var(--border);"><img src="/api/snapshot?t=' + Date.now() + '" class="w-full h-full object-cover" /></div>'
+                  ? '<div class="rounded-xl overflow-hidden aspect-video" style="border:1px solid var(--border);"><img src="/api/snapshot?camera_id=' + encodeURIComponent(tbl.camera_id || 'default') + '&t=' + Date.now() + '" class="w-full h-full object-cover" /></div>'
                   : '') +
                 '<div class="flex gap-2">' +
                   '<button onclick="claimTable(\'' + S.esc(tbl.id) + '\')" class="lux-btn-gold flex-1 py-3 rounded-xl text-sm">' + S.esc(S.t('on_it')) + '</button>' +
@@ -385,10 +386,21 @@
       S.connectWS(function (data) {
         state.tables = data.tables || [];
         if (data.alert_threshold) state.alertThreshold = data.alert_threshold;
+        var metaUpdated = false;
         if (data.overlay && Array.isArray(data.overlay.table_polygons)) {
           data.overlay.table_polygons.forEach(function (t) { state.metaById[t.id] = t; });
-          renderStationFilter();
+          metaUpdated = true;
         }
+        if (data.overlays_by_camera) {
+          Object.keys(data.overlays_by_camera).forEach(function (cid) {
+            var ov = data.overlays_by_camera[cid];
+            if (ov && Array.isArray(ov.table_polygons)) {
+              ov.table_polygons.forEach(function (t) { state.metaById[t.id] = t; });
+              metaUpdated = true;
+            }
+          });
+        }
+        if (metaUpdated) renderStationFilter();
         if (Array.isArray(data.events) && data.events.length) {
           state.events = state.events.concat(data.events).slice(-30);
         }

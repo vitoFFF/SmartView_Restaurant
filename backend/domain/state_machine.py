@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import queue
 import threading
 import time
 from collections import deque
@@ -69,6 +70,13 @@ class TableStateManager:
         self.db = db if db is not None else history_db
         self.tables: Dict[str, Dict[str, Any]] = {}
         self.events_queue: deque = deque(maxlen=200)
+        self._db_queue: queue.Queue = queue.Queue()
+        self._db_thread = threading.Thread(
+            target=self._db_worker_loop,
+            name="saloon_db_writer",
+            daemon=True,
+        )
+        self._db_thread.start()
 
     def update_settings(
         self,
@@ -101,6 +109,33 @@ class TableStateManager:
                 self.standing_aspect_ratio = float(standing_aspect_ratio)
             if min_dining_sec is not None:
                 self.min_dining_sec = float(min_dining_sec)
+
+    def _db_worker_loop(self) -> None:
+        while True:
+            item = self._db_queue.get()
+            if item is None:
+                self._db_queue.task_done()
+                break
+            fn, args = item
+            try:
+                fn(*args)
+            except Exception as e:
+                print(f"⚠️ [TableStateManager DB] Async write failed: {e}")
+            finally:
+                self._db_queue.task_done()
+
+    def _enqueue_db(self, fn: Any, *args: Any) -> None:
+        if self.db is None:
+            return
+        self._db_queue.put((fn, args))
+
+    def flush_db(self, timeout: Optional[float] = None) -> None:
+        if timeout is None:
+            self._db_queue.join()
+            return
+        deadline = time.monotonic() + max(0.0, timeout)
+        while self._db_queue.unfinished_tasks > 0 and time.monotonic() < deadline:
+            time.sleep(0.01)
 
     def _emit(self, event: Any) -> None:
         if self.event_bus is not None:
@@ -366,7 +401,7 @@ class TableStateManager:
                 elif t["status"] == TableStatus.NEEDS_CLEANING and smooth_count > 0:
                     if t.get("cleaning_started_at") is not None:
                         reset_delay = int(max(0.0, ts - t["cleaning_started_at"]))
-                        self.db.update_reset_delay(table_id, reset_delay)
+                        self._enqueue_db(self.db.update_reset_delay, table_id, reset_delay)
                         t["cleaning_started_at"] = None
                     t["status"] = TableStatus.OCCUPIED
                     t["seated_timestamp"] = ts
@@ -595,7 +630,7 @@ class TableStateManager:
                                 if v.get("left_zone_time") is not None:
                                     v["left_zone_time"] = None
 
-                    t["people_count"] = len(t["seated_track_ids"])
+                    t["people_count"] = int(t.get("displayed_people_count", 0))
                     t["max_guests_recorded"] = max(t["max_guests_recorded"], t["people_count"])
 
             else:
@@ -611,7 +646,8 @@ class TableStateManager:
                             self._reset_table_to_free(t)
                             return self._snapshot_table(t), new_events
 
-                        self.db.log_session(
+                        self._enqueue_db(
+                            self.db.log_session,
                             {
                                 "session_id": f"{t['id']}_{int(time.time())}",
                                 "table_id": t["id"],
@@ -688,7 +724,7 @@ class TableStateManager:
             reset_delay: Optional[int] = None
             if t.get("cleaning_started_at") is not None:
                 reset_delay = max(0, int(ts - t["cleaning_started_at"]))
-                self.db.update_reset_delay(table_id, reset_delay)
+                self._enqueue_db(self.db.update_reset_delay, table_id, reset_delay)
             self._reset_table_to_free(t)
             msg = f"[CLEANED] {t['name']}: Marked clean and ready for seating."
             self.events_queue.append(msg)
