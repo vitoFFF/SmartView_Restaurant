@@ -10,8 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="/assets/luxury.css">
-  <script src="/assets/shared.js"></script>
+  <link rel="stylesheet" href="/assets/luxury.css?v=5">
+  <script src="/assets/shared.js?v=5"></script>
 </head>
 <body class="min-h-screen overflow-x-hidden">
   <div class="lux-ambient"></div>
@@ -125,30 +125,32 @@
                 <svg class="w-3.5 h-3.5 flex-shrink-0 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
               </button>
               <div id="videoDropdownMenu" class="hidden absolute left-0 top-full mt-1.5 w-80 rounded-xl p-2 z-40 animate-lux-in space-y-2" style="background:var(--surface-glass); backdrop-filter:blur(16px); border:1px solid var(--border-strong); box-shadow:var(--shadow);">
+                <div class="px-2 py-0.5 text-[10px] font-mono-lux uppercase tracking-wider" style="color:var(--gold);" data-i18n="cam_switcher_label"></div>
+                <div id="cameraDropdownList" class="space-y-0.5 max-h-40 overflow-y-auto custom-scrollbar pb-1" style="border-bottom:1px solid var(--border);"></div>
                 <div class="px-2 py-0.5 text-[10px] font-mono-lux uppercase tracking-wider" style="color:var(--text-faint);" data-i18n="video_source_label"></div>
-                <div id="videoDropdownList" class="space-y-0.5 max-h-56 overflow-y-auto custom-scrollbar"></div>
+                <div id="videoDropdownList" class="space-y-0.5 max-h-44 overflow-y-auto custom-scrollbar"></div>
                 <div onclick="event.stopPropagation()" class="pt-2 flex items-center gap-1.5" style="border-top:1px solid var(--border);">
                   <input id="androidIpInput" type="text" value="https://192.168.100.45:4444" placeholder="https://192.168.100.45:4444" class="lux-input flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono-lux" />
                   <button type="button" onclick="connectAndroidCamera()" class="lux-btn-gold px-2.5 py-1.5 rounded-lg text-[11px] whitespace-nowrap" data-i18n="android_cam_connect"></button>
                 </div>
               </div>
               <span id="preset-pill" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-mono-lux font-semibold" style="background:var(--gold-soft); color:var(--gold);">BISTRO</span>
+              <span id="op-mode-pill" class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-mono-lux font-semibold" style="background:var(--sage-soft); color:var(--sage);">1 CH</span>
             </div>
 
             <div class="flex items-center gap-2 flex-shrink-0">
               <div class="lux-seg">
+                <button onclick="setFloorView('matrix')" id="btn-view-matrix" class="lux-seg-btn" data-i18n="view_matrix"></button>
                 <button onclick="setFloorView('live')" id="btn-view-live" class="lux-seg-btn active" data-i18n="view_live"></button>
                 <button onclick="setFloorView('floorplan')" id="btn-view-floor" class="lux-seg-btn" data-i18n="view_floorplan"></button>
               </div>
 
-              <button onclick="toggleTrackers()" id="btn-trackers" class="lux-btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" /></svg>
-                <span data-i18n="trackers_btn"></span>
+              <button onclick="toggleTrackers()" id="btn-trackers" class="lux-btn-ghost p-1.5 rounded-lg" data-i18n-title="trackers_btn">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" /></svg>
               </button>
 
-              <button onclick="togglePrivacyMode()" id="btn-privacy" class="lux-btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
-                <span id="privacy-label" data-i18n="privacy_off"></span>
+              <button onclick="togglePrivacyMode()" id="btn-privacy" class="lux-btn-ghost p-1.5 rounded-lg" data-i18n-title="privacy_off">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
               </button>
 
               <button onclick="toggleFullscreen()" class="lux-btn-ghost p-1.5 rounded-lg" data-i18n-title="fullscreen">
@@ -157,8 +159,15 @@
             </div>
           </div>
 
-          <!-- Aspect-locked stage -->
+          <!-- Aspect-locked stage + Multi-Cam Matrix -->
           <div id="videoViewport" class="relative flex-1 flex items-center justify-center p-2.5 min-h-0 overflow-hidden" style="background: var(--bg);">
+            <div id="matrixContainer" class="hidden w-full h-full flex flex-col gap-2.5 overflow-y-auto pr-1 custom-scrollbar">
+              <div id="matrixModeBanner" class="hidden px-3.5 py-2 rounded-xl flex items-center justify-between gap-2 flex-shrink-0" style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.35);">
+                <span class="text-xs font-semibold" style="color:var(--amber);" data-i18n="matrix_single_banner"></span>
+                <button type="button" onclick="enableMultiCamQuick()" class="lux-btn-gold px-3 py-1 rounded-lg text-[11px] whitespace-nowrap" data-i18n="matrix_enable_multi"></button>
+              </div>
+              <div id="matrixGrid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3"></div>
+            </div>
             <div id="videoStage" class="relative rounded-xl overflow-hidden shadow-2xl select-none" style="border:1px solid var(--border); background:#050608;">
               <img id="liveStream" src="/video_feed?raw=1" class="w-full h-full block object-fill" alt="Live Feed" />
               <canvas id="vectorOverlay" class="absolute inset-0 w-full h-full cursor-pointer"></canvas>
@@ -196,6 +205,7 @@
           </div>
 
           <div id="sidecontent-tables" class="flex-1 overflow-y-auto pr-1 custom-scrollbar mt-3 space-y-2.5">
+            <div id="table-filter-chips" class="flex items-center gap-1.5 flex-wrap pb-1"></div>
             <div id="table-cards" class="space-y-2.5"></div>
           </div>
 
@@ -229,8 +239,9 @@
     <div id="view-calibration" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-3.5">
       <div class="xl:col-span-8 lux-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-36px)]">
         <div class="px-4 py-2.5 flex items-center justify-between gap-2 flex-shrink-0" style="border-bottom:1px solid var(--border); background:var(--surface-elevated);">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
             <span class="font-bold text-xs sm:text-sm truncate" data-i18n="calib_title"></span>
+            <select id="calibCameraSelect" onchange="onCalibCameraChange(this.value)" class="lux-input px-2 py-1 rounded-lg text-xs font-mono-lux max-w-[180px]"></select>
             <div class="lux-seg hidden md:inline-flex">
               <button onclick="setEditLayer('surface')" id="layer-surface" class="lux-seg-btn active" data-i18n="ring_mode_surface"></button>
               <button onclick="setEditLayer('detection')" id="layer-detection" class="lux-seg-btn" data-i18n="ring_mode_seating"></button>
@@ -273,10 +284,10 @@
             <label class="text-[10px] font-bold uppercase tracking-wider block mb-1" style="color:var(--text-muted);" data-i18n="station_label"></label>
             <input id="newTableStation" value="Main Hall" list="station-suggestions" class="lux-input w-full px-3 py-2 rounded-xl text-xs" />
             <datalist id="station-suggestions">
-              <option value="Main Hall">
-              <option value="Terrace">
-              <option value="VIP">
-              <option value="Bar">
+              <option value="Main Hall"></option>
+              <option value="Terrace"></option>
+              <option value="VIP"></option>
+              <option value="Bar"></option>
             </datalist>
           </div>
           <div>
@@ -353,6 +364,151 @@
       </div>
 
       <div class="space-y-4 max-h-[68vh] overflow-y-auto pr-1 custom-scrollbar text-xs">
+
+        <!-- 0. Single / Multi Operation Mode Switch -->
+        <div class="p-3.5 rounded-xl lux-card-elevated space-y-2.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--gold);" data-i18n="op_mode_label"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="op-mode-cards">
+            <button type="button" onclick="selectOperationMode('single')" data-opmode="single" class="opmode-card text-left p-3 rounded-xl lux-card cursor-pointer transition-all">
+              <div class="font-bold text-xs" data-i18n="op_mode_single"></div>
+              <div class="text-[10px] mt-1 leading-relaxed" style="color:var(--text-muted);" data-i18n="op_mode_single_desc"></div>
+            </button>
+            <button type="button" onclick="selectOperationMode('multi')" data-opmode="multi" class="opmode-card text-left p-3 rounded-xl lux-card cursor-pointer transition-all">
+              <div class="font-bold text-xs" data-i18n="op_mode_multi"></div>
+              <div class="text-[10px] mt-1 leading-relaxed" style="color:var(--text-muted);" data-i18n="op_mode_multi_desc"></div>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <label for="setting-active-camera" class="text-[10px] font-mono-lux uppercase whitespace-nowrap" style="color:var(--text-muted);" data-i18n="op_mode_active_cam"></label>
+            <select id="setting-active-camera" class="lux-input flex-1 px-2.5 py-1.5 rounded-lg text-xs font-mono-lux"></select>
+          </div>
+          <label class="flex items-center justify-between gap-3 pt-1.5 cursor-pointer" style="border-top:1px solid var(--border);">
+            <div>
+              <div class="font-semibold text-[11px]" data-i18n="auto_focus_single"></div>
+              <div class="text-[10px]" style="color:var(--text-muted);" data-i18n="auto_focus_single_desc"></div>
+            </div>
+            <input type="checkbox" id="setting-auto-single-live" class="w-4 h-4 accent-amber-400 cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- 0b. GTX 1660 Ti GPU Engine & Channel Manager -->
+        <details id="gpu-perf-drawer" class="rounded-xl lux-card-elevated overflow-hidden" open>
+          <summary class="px-4 py-3 cursor-pointer text-[11px] font-bold uppercase tracking-wider flex items-center justify-between gap-2 select-none" style="color:var(--gold);">
+            <span data-i18n="gpu_perf_title"></span>
+            <span id="gpu-telemetry-bar" class="text-[10px] font-mono-lux font-normal" style="color:var(--text-muted);">VRAM -- / -- MB</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2.5 space-y-3" style="border-top:1px solid var(--border);">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="gpu-preset-cards">
+              <button type="button" onclick="selectGpuPreset('eco')" data-gpupreset="eco" class="gpupreset-card text-left p-2.5 rounded-xl lux-card cursor-pointer transition-all">
+                <div class="font-bold text-[11px]" data-i18n="gpu_profile_eco"></div>
+                <div class="text-[10px] mt-0.5 leading-snug" style="color:var(--text-muted);" data-i18n="gpu_profile_eco_desc"></div>
+              </button>
+              <button type="button" onclick="selectGpuPreset('balanced')" data-gpupreset="balanced" class="gpupreset-card text-left p-2.5 rounded-xl lux-card cursor-pointer transition-all">
+                <div class="font-bold text-[11px]" data-i18n="gpu_profile_bal"></div>
+                <div class="text-[10px] mt-0.5 leading-snug" style="color:var(--text-muted);" data-i18n="gpu_profile_bal_desc"></div>
+              </button>
+              <button type="button" onclick="selectGpuPreset('rush')" data-gpupreset="rush" class="gpupreset-card text-left p-2.5 rounded-xl lux-card cursor-pointer transition-all">
+                <div class="font-bold text-[11px]" data-i18n="gpu_profile_rush"></div>
+                <div class="text-[10px] mt-0.5 leading-snug" style="color:var(--text-muted);" data-i18n="gpu_profile_rush_desc"></div>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl lux-card">
+              <div>
+                <div class="flex justify-between text-[10px] font-mono-lux mb-1">
+                  <span data-i18n="gpu_target_fps"></span>
+                  <span id="gpu-fps-val" style="color:var(--gold);">7 FPS</span>
+                </div>
+                <input type="range" id="setting-target-ai-fps" min="2" max="15" step="0.5" value="7" oninput="onGpuControlTweak(); document.getElementById('gpu-fps-val').innerText = this.value + ' FPS'" class="w-full accent-amber-400 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-mono-lux mb-1">
+                  <span data-i18n="gpu_jpeg_q"></span>
+                  <span id="gpu-jpeg-val" style="color:var(--gold);">80%</span>
+                </div>
+                <input type="range" id="setting-jpeg-quality" min="60" max="92" step="2" value="80" oninput="onGpuControlTweak(); document.getElementById('gpu-jpeg-val').innerText = this.value + '%'" class="w-full accent-amber-400 cursor-pointer" />
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="gpu_imgsz"></label>
+                <select id="setting-imgsz" onchange="onGpuControlTweak()" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux">
+                  <option value="480">480 px (Ultra Fast)</option>
+                  <option value="512">512 px (Eco)</option>
+                  <option value="640">640 px (Recommended)</option>
+                  <option value="736">736 px (High Detail)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="gpu_batch"></label>
+                <select id="setting-max-batch" onchange="onGpuControlTweak()" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux">
+                  <option value="2">2 Frames (Min VRAM)</option>
+                  <option value="4">4 Frames (Micro-Batch)</option>
+                  <option value="7">7 Frames (All 7 Parallel)</option>
+                  <option value="10">10 Frames (Scale 10+)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="gpu_precision"></label>
+                <select id="setting-precision" onchange="onGpuControlTweak()" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux">
+                  <option value="auto">Auto (FP16 VRAM Saver)</option>
+                  <option value="fp16">FP16 (Half Precision)</option>
+                  <option value="fp32">FP32 (Full CUDA Cores)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="gpu_decode_cap"></label>
+                <select id="setting-decode-width" onchange="onGpuControlTweak()" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux">
+                  <option value="960">960p (Low CPU)</option>
+                  <option value="1280">720p / 1280px (Optimal)</option>
+                  <option value="1920">1080p (Full HD)</option>
+                  <option value="0">Native (Uncapped)</option>
+                </select>
+              </div>
+
+              <label class="flex items-center justify-between gap-2 text-[11px] cursor-pointer">
+                <span data-i18n="gpu_focus_boost"></span>
+                <input type="checkbox" id="setting-focus-boost" onchange="onGpuControlTweak()" class="accent-amber-400 cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[11px] cursor-pointer">
+                <span data-i18n="gpu_eco_idle"></span>
+                <input type="checkbox" id="setting-eco-idle" onchange="onGpuControlTweak()" class="accent-amber-400 cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[11px] cursor-pointer">
+                <span data-i18n="gpu_motion_gate"></span>
+                <input type="checkbox" id="setting-motion-gate" onchange="onGpuControlTweak()" class="accent-amber-400 cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[11px] cursor-pointer">
+                <span data-i18n="gpu_roi_crop"></span>
+                <input type="checkbox" id="setting-roi-crop" onchange="onGpuControlTweak()" class="accent-amber-400 cursor-pointer" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="runGpuBenchmark()" id="gpu-bench-btn" class="lux-btn-ghost px-3 py-1.5 rounded-lg text-[11px] font-semibold" data-i18n="gpu_benchmark_btn"></button>
+                <button type="button" onclick="exportTensorRtEngine()" class="lux-btn-ghost px-3 py-1.5 rounded-lg text-[11px] font-semibold" data-i18n="gpu_trt_btn"></button>
+              </div>
+              <span id="gpu-bench-result" class="text-[10px] font-mono-lux" style="color:var(--sage);"></span>
+            </div>
+          </div>
+        </details>
+
+        <!-- 0c. Channels Manager -->
+        <details id="channels-mgr-drawer" class="rounded-xl lux-card-elevated overflow-hidden">
+          <summary class="px-4 py-3 cursor-pointer text-[11px] font-bold uppercase tracking-wider flex items-center justify-between select-none" style="color:var(--text);">
+            <span data-i18n="channels_mgr_title"></span>
+            <span id="channels-mgr-count" class="text-[10px] font-mono-lux" style="color:var(--gold);">7</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2.5 space-y-2.5" style="border-top:1px solid var(--border);">
+            <div id="channels-mgr-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 custom-scrollbar"></div>
+            <div class="pt-2 flex flex-wrap gap-2 items-center" style="border-top:1px solid var(--border);">
+              <input id="new-cam-name" type="text" placeholder="Room Name (e.g. Terrace 2)" class="lux-input flex-1 min-w-[130px] px-2.5 py-1.5 rounded-lg text-xs" />
+              <input id="new-cam-station" type="text" value="Main Hall" placeholder="Station" class="lux-input w-28 px-2.5 py-1.5 rounded-lg text-xs" />
+              <input id="new-cam-source" type="text" placeholder="mp4 or rtsp://..." class="lux-input flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg text-xs font-mono-lux" />
+              <button type="button" onclick="addChannelRow()" class="lux-btn-gold px-3 py-1.5 rounded-lg text-xs" data-i18n="channels_add_btn"></button>
+            </div>
+          </div>
+        </details>
 
         <!-- 1. Venue Presets -->
         <div>
@@ -556,6 +712,7 @@
 
     var S = window.Saloon;
     var PALETTE = ['#D4AF37', '#34D399', '#38BDF8', '#A78BFA', '#FB7185', '#FB923C', '#2DD4BF', '#818CF8'];
+    var BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
     var state = {
       tab: 'dashboard',
@@ -563,12 +720,22 @@
       privacyBlur: false,
       showTrackers: localStorage.getItem('saloon_trackers') !== 'false',
       annotatedStream: false,
+      operationMode: 'single',
+      autoSingleInLive: localStorage.getItem('saloon_auto_single_live') !== 'false',
+      activeCameraId: 'default',
+      calibCameraId: 'default',
+      selectedGpuPreset: 'balanced',
+      gpuPresetsMap: {},
       selectedPreset: 'bistro',
       alertThreshold: 90,
       tables: [],
       overlay: { detections: [], table_polygons: [] },
+      overlaysByCamera: {},
+      cameras: [],
+      camerasHealth: {},
       configuredTables: [],
       tableMetaById: {},
+      tableFilter: 'all',
       selectedPopoverTableId: null,
       fps: 0,
       frameMs: 0,
@@ -583,9 +750,16 @@
 
     var smoothBoxes = {};
     var animLoopStarted = false;
+    var matrixTimer = null;
+    var lastMatrixSig = '';
 
     var ICON_SUN = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
     var ICON_MOON = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    function getLiveFeedUrl(cid) {
+      var cam = encodeURIComponent(cid || state.activeCameraId || 'default');
+      return '/video_feed?camera_id=' + cam + (state.annotatedStream ? '' : '&raw=1') + '&t=' + Date.now();
+    }
 
     function syncThemeIcon() {
       var btn = document.getElementById('theme-toggle');
@@ -604,12 +778,29 @@
       drawFloorplan();
     };
 
+    function syncOpModePill() {
+      var pill = document.getElementById('op-mode-pill');
+      if (!pill) return;
+      var enabledCnt = state.cameras.filter(function (c) { return c.enabled !== false; }).length || 1;
+      if (state.operationMode === 'multi') {
+        pill.textContent = S.t('mode_pill_multi', { n: enabledCnt });
+        pill.style.background = 'var(--gold-soft)';
+        pill.style.color = 'var(--gold)';
+      } else {
+        pill.textContent = S.t('mode_pill_single');
+        pill.style.background = 'var(--sage-soft)';
+        pill.style.color = 'var(--sage)';
+      }
+    }
+
     window.handleToggleLang = function () {
       S.toggleLang();
       syncLangLabel();
       syncPrivacyUi();
+      syncOpModePill();
       syncVideoPickerLabel();
       renderDashboard();
+      renderMatrix(true);
       renderActivityTimeline();
       if (state.tab === 'calibration') renderConfigList();
     };
@@ -619,6 +810,7 @@
     ============================== */
     var videoViewport = document.getElementById('videoViewport');
     var videoStage = document.getElementById('videoStage');
+    var matrixContainer = document.getElementById('matrixContainer');
     var liveStream = document.getElementById('liveStream');
     var vectorCanvas = document.getElementById('vectorOverlay');
     var floorCanvas = document.getElementById('floorplanCanvas');
@@ -626,12 +818,16 @@
     floorBackdropImg.onload = function () { drawFloorplan(); };
 
     function fitStage() {
-      if (!videoViewport || !videoStage) return;
+      if (!videoViewport || !videoStage || state.floorView === 'matrix') return;
       var pad = 20;
       var availW = Math.max(200, videoViewport.clientWidth - pad);
       var availH = Math.max(150, videoViewport.clientHeight - pad);
       var natW = liveStream && liveStream.naturalWidth > 0 ? liveStream.naturalWidth : 16;
       var natH = liveStream && liveStream.naturalHeight > 0 ? liveStream.naturalHeight : 9;
+      if (state.floorView === 'floorplan' && floorBackdropImg.naturalWidth > 0) {
+        natW = floorBackdropImg.naturalWidth;
+        natH = floorBackdropImg.naturalHeight;
+      }
       var ar = natW / natH;
 
       var w = availW;
@@ -662,26 +858,203 @@
     liveStream.addEventListener('load', fitStage);
 
     /* ==============================
-       Floor View, Trackers & Privacy
+       Floor View (Matrix / Live / 2D)
     ============================== */
+    function stopMatrixLoop() {
+      if (matrixTimer) {
+        clearInterval(matrixTimer);
+        matrixTimer = null;
+      }
+    }
+
+    function refreshMatrixSnapshots() {
+      if (state.tab !== 'dashboard' || state.floorView !== 'matrix' || document.hidden) return;
+      var grid = document.getElementById('matrixGrid');
+      if (!grid) return;
+      grid.querySelectorAll('img[data-matrix-cid]').forEach(function (imgEl) {
+        var cid = imgEl.getAttribute('data-matrix-cid');
+        var h = state.camerasHealth[cid] || {};
+        if (h.enabled === false) return;
+        if (h.paused && state.operationMode !== 'multi') return;
+        var url = '/api/snapshot?camera_id=' + encodeURIComponent(cid) + '&thumb=1&t=' + Date.now();
+        var loader = new Image();
+        loader.onload = function () {
+          if (imgEl.isConnected) imgEl.src = url;
+        };
+        loader.src = url;
+      });
+    }
+
+    function startMatrixLoop() {
+      stopMatrixLoop();
+      refreshMatrixSnapshots();
+      matrixTimer = setInterval(refreshMatrixSnapshots, 750);
+    }
+
+    function renderMatrix(forceRebuild) {
+      if (state.floorView !== 'matrix') return;
+      var banner = document.getElementById('matrixModeBanner');
+      if (banner) banner.classList.toggle('hidden', state.operationMode === 'multi');
+
+      var camList = state.cameras.length
+        ? state.cameras
+        : Object.keys(state.camerasHealth).map(function (cid) {
+            return Object.assign({ id: cid }, state.camerasHealth[cid]);
+          });
+
+      var sig = camList.map(function (c) { return c.id + ':' + (c.enabled !== false ? '1' : '0'); }).join('|');
+      var grid = document.getElementById('matrixGrid');
+      if (!grid) return;
+
+      if (forceRebuild || sig !== lastMatrixSig) {
+        lastMatrixSig = sig;
+        grid.innerHTML = camList.map(function (c) {
+          var cid = c.id;
+          return (
+            '<div onclick="switchActiveCamera(\'' + S.esc(cid) + '\', true)" data-matrix-card="' + S.esc(cid) + '" class="lux-card-elevated rounded-xl overflow-hidden cursor-pointer transition-all flex flex-col" style="border:1.5px solid var(--border);">' +
+              '<div class="relative aspect-video bg-black overflow-hidden">' +
+                '<img data-matrix-cid="' + S.esc(cid) + '" src="/api/snapshot?camera_id=' + encodeURIComponent(cid) + '&thumb=1&t=' + Date.now() + '" class="w-full h-full object-cover" alt="' + S.esc(c.name || cid) + '" />' +
+                '<div class="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono-lux" style="background:rgba(11,12,14,0.82); color:#F4F1EA;">' +
+                  '<span data-mx-dot="' + S.esc(cid) + '" class="w-1.5 h-1.5 rounded-full" style="background:var(--amber);"></span>' +
+                  '<span data-mx-status="' + S.esc(cid) + '">...</span>' +
+                '</div>' +
+                '<div data-mx-alert="' + S.esc(cid) + '" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-mono-lux font-bold" style="background:var(--rose); color:#fff;">!</div>' +
+              '</div>' +
+              '<div class="px-3 py-2 flex items-center justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-bold truncate" data-mx-name="' + S.esc(cid) + '">' + S.esc(c.name || cid) + '</div>' +
+                  '<div class="text-[10px] font-mono-lux truncate" style="color:var(--text-muted);" data-mx-station="' + S.esc(cid) + '">' + S.esc(c.station || 'Main Hall') + '</div>' +
+                '</div>' +
+                '<div class="text-right font-mono-lux flex-shrink-0">' +
+                  '<div class="text-[11px] font-bold" data-mx-occ="' + S.esc(cid) + '">0/0</div>' +
+                  '<div class="text-[9px]" style="color:var(--text-faint);" data-mx-fps="' + S.esc(cid) + '">0 fps</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // Update badges & alert borders in-place without flickering <img> tags
+      camList.forEach(function (c) {
+        var cid = c.id;
+        var card = grid.querySelector('[data-matrix-card="' + cid + '"]');
+        if (!card) return;
+        var h = state.camerasHealth[cid] || {};
+        var camTables = state.tables.filter(function (t) { return (t.camera_id || 'default') === cid; });
+        var occ = camTables.filter(function (t) { return t.status === 'OCCUPIED'; }).length;
+        var guests = camTables.reduce(function (a, t) { return a + (t.people_count || 0); }, 0);
+        var hasCall = camTables.some(function (t) { return t.call_server_alert; });
+        var hasOverdue = camTables.some(function (t) { return t.alert; });
+
+        card.style.borderColor = hasCall ? 'var(--amber)' : hasOverdue ? 'var(--rose)' : (cid === state.activeCameraId ? 'var(--gold)' : 'var(--border)');
+        card.classList.toggle('pulse-soft', hasCall || hasOverdue);
+
+        var dot = card.querySelector('[data-mx-dot="' + cid + '"]');
+        var stLbl = card.querySelector('[data-mx-status="' + cid + '"]');
+        var alBadge = card.querySelector('[data-mx-alert="' + cid + '"]');
+        var occEl = card.querySelector('[data-mx-occ="' + cid + '"]');
+        var fpsEl = card.querySelector('[data-mx-fps="' + cid + '"]');
+
+        if (dot && stLbl) {
+          if (h.paused || c.enabled === false) {
+            dot.style.background = 'var(--text-faint)';
+            stLbl.textContent = S.t('cam_paused');
+          } else if (h.online) {
+            dot.style.background = 'var(--sage)';
+            stLbl.textContent = S.t('cam_live');
+          } else {
+            dot.style.background = 'var(--rose)';
+            stLbl.textContent = S.t('cam_offline');
+          }
+        }
+        if (alBadge) {
+          if (hasCall || hasOverdue) {
+            alBadge.classList.remove('hidden');
+            alBadge.style.background = hasCall ? 'var(--amber)' : 'var(--rose)';
+            alBadge.textContent = hasCall ? '✋ CALL' : '⚠ SLA';
+          } else {
+            alBadge.classList.add('hidden');
+          }
+        }
+        if (occEl) occEl.textContent = occ + '/' + camTables.length + ' · ' + guests + 'P';
+        if (fpsEl) fpsEl.textContent = Math.round(h.ai_fps || 0) + ' AI fps';
+      });
+    }
+
+    window.enableMultiCamQuick = async function () {
+      var res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operation_mode: 'multi' })
+      });
+      if (res.ok) {
+        state.operationMode = 'multi';
+        renderMatrix(true);
+        refreshMatrixSnapshots();
+      }
+    };
+
+    async function syncBackendModeForView(mode) {
+      if (!state.autoSingleInLive) return;
+      var targetOp = mode === 'matrix' ? 'multi' : 'single';
+      if (state.operationMode === targetOp) return;
+      try {
+        var res = await fetch('/api/cameras/active', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            camera_id: state.activeCameraId || 'default',
+            operation_mode: targetOp
+          })
+        });
+        if (res.ok) {
+          var d = await res.json();
+          state.operationMode = d.operation_mode || targetOp;
+          syncOpModePill();
+          if (state.floorView === 'matrix') {
+            renderMatrix(true);
+            setTimeout(refreshMatrixSnapshots, 220);
+          }
+        }
+      } catch (e) {}
+    }
+
     window.setFloorView = function (mode) {
       state.floorView = mode;
+      document.getElementById('btn-view-matrix').classList.toggle('active', mode === 'matrix');
       document.getElementById('btn-view-live').classList.toggle('active', mode === 'live');
       document.getElementById('btn-view-floor').classList.toggle('active', mode === 'floorplan');
+
+      matrixContainer.classList.toggle('hidden', mode !== 'matrix');
+      videoStage.classList.toggle('hidden', mode === 'matrix');
       liveStream.classList.toggle('hidden', mode !== 'live');
       vectorCanvas.classList.toggle('hidden', mode !== 'live');
       floorCanvas.classList.toggle('hidden', mode !== 'floorplan');
-      if (mode === 'floorplan') {
-        floorBackdropImg.src = '/api/snapshot?t=' + Date.now();
-      }
+
       closePopover();
-      drawLiveOverlay();
-      drawFloorplan();
+      syncBackendModeForView(mode);
+
+      if (mode === 'matrix') {
+        liveStream.src = BLANK_IMG;
+        renderMatrix(true);
+        startMatrixLoop();
+      } else {
+        stopMatrixLoop();
+        if (mode === 'live') {
+          liveStream.src = getLiveFeedUrl(state.activeCameraId);
+        } else if (mode === 'floorplan') {
+          liveStream.src = BLANK_IMG;
+          floorBackdropImg.src = '/api/snapshot?camera_id=' + encodeURIComponent(state.activeCameraId) + '&t=' + Date.now();
+        }
+        setTimeout(fitStage, 30);
+      }
     };
 
     function syncTrackersUi() {
       var btn = document.getElementById('btn-trackers');
       if (!btn) return;
+      btn.title = S.t('trackers_btn');
       if (state.showTrackers) {
         btn.style.borderColor = 'var(--gold)';
         btn.style.color = 'var(--gold)';
@@ -702,18 +1075,16 @@
 
     function syncPrivacyUi() {
       var btn = document.getElementById('btn-privacy');
-      var lbl = document.getElementById('privacy-label');
-      if (!btn || !lbl) return;
+      if (!btn) return;
+      btn.title = S.t(state.privacyBlur ? 'privacy_on' : 'privacy_off');
       if (state.privacyBlur) {
         btn.style.borderColor = 'var(--gold)';
         btn.style.color = 'var(--gold)';
         btn.style.background = 'var(--gold-soft)';
-        lbl.textContent = S.t('privacy_on');
       } else {
         btn.style.borderColor = '';
         btn.style.color = '';
         btn.style.background = '';
-        lbl.textContent = S.t('privacy_off');
       }
     }
 
@@ -729,7 +1100,9 @@
 
     window.toggleAnnotatedStream = function (enabled) {
       state.annotatedStream = !!enabled;
-      liveStream.src = state.annotatedStream ? '/video_feed' : '/video_feed?raw=1';
+      if (state.floorView === 'live') {
+        liveStream.src = getLiveFeedUrl(state.activeCameraId);
+      }
       drawLiveOverlay();
     };
 
@@ -739,16 +1112,33 @@
     };
 
     /* ==============================
-       Video Dropdown Picker
+       Camera & Video Dropdown Picker
     ============================== */
     function syncVideoPickerLabel() {
       var lbl = document.getElementById('videoPickerLabel');
       if (!lbl) return;
+      var activeCam = state.cameras.find(function (c) { return c.id === state.activeCameraId; });
+      var camTitle = activeCam ? activeCam.name : S.t('room_title');
       var vLabel = state.currentVideo === 'android_ip_cam' ? S.t('android_cam_label') : state.currentVideo;
-      lbl.textContent = vLabel ? (S.t('room_title') + ' • ' + vLabel) : S.t('room_title');
+      lbl.textContent = vLabel ? (camTitle + ' • ' + vLabel) : camTitle;
     }
 
     function renderVideoDropdown() {
+      var camListEl = document.getElementById('cameraDropdownList');
+      if (camListEl) {
+        camListEl.innerHTML = state.cameras.map(function (c) {
+          var active = c.id === state.activeCameraId;
+          var h = state.camerasHealth[c.id] || c.health || {};
+          var dot = h.online ? 'var(--sage)' : (h.paused ? 'var(--text-faint)' : 'var(--amber)');
+          return (
+            '<button type="button" onclick="switchActiveCamera(\'' + S.esc(c.id) + '\', true)" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 cursor-pointer border-0 transition-colors" style="background:' + (active ? 'var(--gold-soft)' : 'transparent') + '; color:' + (active ? 'var(--gold)' : 'var(--text)') + ';">' +
+              '<span class="flex items-center gap-2 min-w-0 truncate"><span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:' + dot + ';"></span><span class="truncate font-semibold">' + S.esc(c.name) + '</span></span>' +
+              '<span class="text-[10px] font-mono-lux opacity-75 flex-shrink-0">' + S.esc(c.station || 'Main Hall') + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
       var listEl = document.getElementById('videoDropdownList');
       if (!listEl) return;
       listEl.innerHTML = state.videos.map(function (v) {
@@ -757,13 +1147,48 @@
         var label = isStream ? S.t('android_cam_label') : v.name;
         var badge = isStream ? 'LIVE' : (v.size_mb + ' MB');
         return (
-          '<button type="button" onclick="selectVideoFromHeader(\'' + S.esc(v.name) + '\')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between gap-2 cursor-pointer border-0 transition-colors" style="background:' + (active ? 'var(--gold-soft)' : 'transparent') + '; color:' + (active ? 'var(--gold)' : 'var(--text)') + ';">' +
+          '<button type="button" onclick="selectVideoFromHeader(\'' + S.esc(v.name) + '\')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 cursor-pointer border-0 transition-colors" style="background:' + (active ? 'var(--gold-soft)' : 'transparent') + '; color:' + (active ? 'var(--gold)' : 'var(--text)') + ';">' +
             '<span class="font-mono-lux truncate">' + S.esc(label) + '</span>' +
             '<span class="text-[10px] font-mono-lux opacity-80 flex-shrink-0" style="color:' + (isStream ? 'var(--sage)' : 'inherit') + ';">' + S.esc(badge) + '</span>' +
           '</button>'
         );
       }).join('');
     }
+
+    window.switchActiveCamera = async function (cid, openLive) {
+      if (!cid) return;
+      var menu = document.getElementById('videoDropdownMenu');
+      if (menu) menu.classList.add('hidden');
+      var targetOp = (openLive && state.autoSingleInLive) ? 'single' : null;
+      try {
+        var payload = { camera_id: cid };
+        if (targetOp) payload.operation_mode = targetOp;
+        var res = await fetch('/api/cameras/active', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          var d = await res.json();
+          state.activeCameraId = d.active_camera_id || cid;
+          if (d.operation_mode) state.operationMode = d.operation_mode;
+          syncOpModePill();
+          smoothBoxes = {};
+          closePopover();
+          if (openLive && state.floorView !== 'live') {
+            setFloorView('live');
+          } else if (state.floorView === 'live') {
+            liveStream.src = getLiveFeedUrl(cid);
+          } else if (state.floorView === 'floorplan') {
+            floorBackdropImg.src = '/api/snapshot?camera_id=' + encodeURIComponent(cid) + '&t=' + Date.now();
+          }
+          await loadVideoPicker();
+          renderDashboard();
+          drawLiveOverlay();
+          drawFloorplan();
+        }
+      } catch (e) {}
+    };
 
     window.toggleVideoDropdown = async function (ev) {
       if (ev) ev.stopPropagation();
@@ -783,9 +1208,17 @@
 
     async function loadVideoPicker() {
       try {
-        var [vRes, cvRes] = await Promise.all([fetch('/api/videos'), fetch('/api/video_source')]);
+        var camQ = '?camera_id=' + encodeURIComponent(state.activeCameraId || 'default');
+        var [cRes, vRes, cvRes] = await Promise.all([
+          fetch('/api/cameras'),
+          fetch('/api/videos'),
+          fetch('/api/video_source' + camQ)
+        ]);
+        var cData = await cRes.json();
         var vData = await vRes.json();
         var cvData = await cvRes.json();
+        state.cameras = cData.cameras || [];
+        if (cData.active_camera_id) state.activeCameraId = cData.active_camera_id;
         state.videos = vData.videos || [];
         state.currentVideo = cvData.current_video || '';
         if (cvData.android_camera_url || vData.android_camera_url) {
@@ -856,46 +1289,89 @@
       ctx.restore();
     }
 
-    function drawLuxuryBrackets(ctx, x1, y1, x2, y2, color, lw, tag) {
+    function drawLuxuryBrackets(ctx, x1, y1, x2, y2, opts) {
       var bw = x2 - x1, bh = y2 - y1;
-      if (bw < 6 || bh < 6) return;
-      var c = Math.max(5, Math.min(13, bw * 0.24, bh * 0.24));
+      if (bw < 8 || bh < 8) return;
+      var c = Math.max(8, Math.min(18, bw * 0.26, bh * 0.26));
+      var dpr = window.devicePixelRatio || 1;
+      var cw = ctx.canvas.width / dpr;
+
       ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lw;
-      ctx.lineCap = 'round';
+      // 1. Subtle frosted glass tint + crisp hairline perimeter
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x1, y1, bw, bh, 6);
+      else ctx.rect(x1, y1, bw, bh);
+      if (opts.fill) {
+        ctx.fillStyle = opts.fill;
+        ctx.fill();
+      }
+      if (opts.hairline) {
+        ctx.strokeStyle = opts.hairline;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // 2. Corner reticles with dark contrast halo + luminous core
       ctx.beginPath();
       ctx.moveTo(x1, y1 + c); ctx.lineTo(x1, y1); ctx.lineTo(x1 + c, y1);
       ctx.moveTo(x2 - c, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + c);
       ctx.moveTo(x1, y2 - c); ctx.lineTo(x1, y2); ctx.lineTo(x1 + c, y2);
       ctx.moveTo(x2 - c, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - c);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      ctx.strokeStyle = 'rgba(8, 10, 14, 0.85)';
+      ctx.lineWidth = opts.lw + 2.4;
       ctx.stroke();
 
-      if (tag) {
-        ctx.font = '700 10px "JetBrains Mono", monospace';
-        var tw = ctx.measureText(tag).width;
-        var pw = tw + 10, ph = 16;
-        var bx = Math.max(2, x1), by = Math.max(2, y1 - ph - 4);
-        ctx.fillStyle = 'rgba(11, 12, 14, 0.80)';
+      ctx.shadowColor = opts.glow || opts.color;
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = opts.color;
+      ctx.lineWidth = opts.lw;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 3. Elevated obsidian pill badge
+      if (opts.tag) {
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
+        var tw = ctx.measureText(opts.tag).width;
+        var pw = tw + 18, ph = 18;
+        var bx = Math.max(4, Math.min(cw - pw - 4, x1));
+        var by = (y1 - ph - 5 >= 4) ? (y1 - ph - 5) : (y1 + 5);
+
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.92)';
         ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(bx, by, pw, ph, 5);
+        if (ctx.roundRect) ctx.roundRect(bx, by, pw, ph, 6);
         else ctx.rect(bx, by, pw, ph);
         ctx.fill();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1;
+
+        ctx.strokeStyle = opts.color;
+        ctx.lineWidth = 1.25;
         ctx.stroke();
-        ctx.fillStyle = '#F4F1EA';
+
+        ctx.fillStyle = opts.dotColor || opts.color;
+        ctx.beginPath();
+        ctx.arc(bx + 7.5, by + ph / 2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FAF8F5';
         ctx.textBaseline = 'middle';
-        ctx.fillText(tag, bx + 5, by + ph / 2 + 0.5);
+        ctx.fillText(opts.tag, bx + 13, by + ph / 2 + 0.5);
       }
       ctx.restore();
     }
 
     function buildOverlayTables() {
+      var activeCid = state.activeCameraId || 'default';
       var stateById = {};
       state.tables.forEach(function (t) { stateById[t.id] = t; });
-      var polys = (state.overlay && state.overlay.table_polygons) || [];
-      if (!polys.length && state.configuredTables.length) polys = state.configuredTables;
+      var activeOverlay = state.overlaysByCamera[activeCid] || state.overlay || {};
+      var polys = activeOverlay.table_polygons || [];
+      if (!polys.length) {
+        polys = state.configuredTables.filter(function (t) {
+          return (t.camera_id || 'default') === activeCid;
+        });
+      }
       return polys.map(function (p) {
         var st = stateById[p.id] || {};
         return Object.assign({}, p, st);
@@ -913,7 +1389,10 @@
 
       if (state.annotatedStream) return;
 
+      var activeCid = state.activeCameraId || 'default';
+      var activeOverlay = state.overlaysByCamera[activeCid] || state.overlay || {};
       var items = buildOverlayTables();
+
       items.forEach(function (tbl) {
         var pts = tbl.surface_polygon && tbl.surface_polygon.length >= 3 ? tbl.surface_polygon : tbl.detection_polygon;
         if (!pts || pts.length < 3) return;
@@ -935,11 +1414,11 @@
         ctx.restore();
       });
 
-      if (state.showTrackers && state.overlay && Array.isArray(state.overlay.detections)) {
+      if (state.showTrackers && Array.isArray(activeOverlay.detections)) {
         var tblMap = {};
         items.forEach(function (it) { tblMap[it.id] = it; });
         var activeIds = {};
-        state.overlay.detections.forEach(function (det) {
+        activeOverlay.detections.forEach(function (det) {
           if (!det.box || det.box.length < 4) return;
           activeIds[det.id] = true;
           var tx1 = det.box[0] * w, ty1 = det.box[1] * h, tx2 = det.box[2] * w, ty2 = det.box[3] * h;
@@ -956,14 +1435,47 @@
           smoothBoxes[det.id] = sb;
 
           var tbl = det.table_id ? tblMap[det.table_id] : null;
+          var pid = String(det.id).padStart(2, '0');
           if (det.is_waiter) {
-            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], '#D4AF37', 1.8, 'W' + String(det.id).padStart(2, '0'));
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], {
+              color: '#F3D06B',
+              glow: 'rgba(212,175,55,0.65)',
+              fill: 'rgba(212,175,55,0.10)',
+              hairline: 'rgba(243,208,107,0.38)',
+              dotColor: '#D4AF37',
+              lw: 2.5,
+              tag: 'W' + pid
+            });
           } else if (tbl && tbl.call_server_alert) {
-            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], '#F59E0B', 2.0, '✋ P' + String(det.id).padStart(2, '0'));
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], {
+              color: '#FBBF24',
+              glow: 'rgba(245,158,11,0.75)',
+              fill: 'rgba(245,158,11,0.12)',
+              hairline: 'rgba(251,191,36,0.45)',
+              dotColor: '#F59E0B',
+              lw: 2.7,
+              tag: '✋ P' + pid
+            });
           } else if (tbl) {
-            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], 'rgba(244,241,234,0.82)', 1.35, 'P' + String(det.id).padStart(2, '0'));
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], {
+              color: '#FBF8F1',
+              glow: 'rgba(212,175,55,0.45)',
+              fill: 'rgba(255,253,247,0.06)',
+              hairline: 'rgba(212,175,55,0.38)',
+              dotColor: '#34D399',
+              lw: 2.3,
+              tag: 'P' + pid
+            });
           } else {
-            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], 'rgba(161,161,170,0.44)', 1.0, null);
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], {
+              color: '#CBD5E1',
+              glow: 'rgba(15,23,42,0.55)',
+              fill: 'rgba(226,232,240,0.04)',
+              hairline: 'rgba(203,213,225,0.28)',
+              dotColor: '#94A3B8',
+              lw: 1.9,
+              tag: 'P' + pid
+            });
           }
         });
         Object.keys(smoothBoxes).forEach(function (k) {
@@ -1014,13 +1526,16 @@
         }
       }
 
+      var activeCam = state.cameras.find(function (c) { return c.id === state.activeCameraId; });
+      var camTag = activeCam ? activeCam.name.toUpperCase() : (state.activeCameraId || 'MAIN HALL').toUpperCase();
+
       ctx.save();
       ctx.strokeStyle = isLight ? 'rgba(154,123,44,0.22)' : 'rgba(212,175,55,0.20)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(14, 14, w - 28, h - 28);
       ctx.font = '700 10px "JetBrains Mono", monospace';
       ctx.fillStyle = isLight ? '#9A7B2C' : '#D4AF37';
-      ctx.fillText('ARCHITECTURAL FLOORPLAN // LIVE', 26, 32);
+      ctx.fillText('ARCHITECTURAL FLOORPLAN // ' + camTag, 26, 32);
       ctx.restore();
 
       var items = buildOverlayTables();
@@ -1182,7 +1697,7 @@
     };
 
     /* ==============================
-       Dashboard Cards & Visual Activity
+       Dashboard Cards, Priority Sort & Filter Chips
     ============================== */
     function describeTable(tbl) {
       if (tbl.call_server_alert) return S.t('desc_call');
@@ -1191,6 +1706,57 @@
       if (tbl.status === 'OCCUPIED') return tbl.waiter_visited ? S.t('desc_occupied_waiter') : S.t('desc_occupied_wait');
       if (tbl.status === 'NEEDS_CLEANING') return S.t('desc_clean');
       return S.t('desc_free');
+    }
+
+    function tablePriority(tbl) {
+      if (tbl.call_server_alert) return 0;
+      if (tbl.alert) return 1;
+      if (tbl.status === 'NEEDS_CLEANING') return 2;
+      if (tbl.is_debouncing) return 3;
+      if (tbl.status === 'OCCUPIED') return 4;
+      return 5;
+    }
+
+    window.setTableFilter = function (f) {
+      state.tableFilter = f || 'all';
+      renderDashboard();
+    };
+
+    function renderFilterChips(tables) {
+      var chipBox = document.getElementById('table-filter-chips');
+      if (!chipBox) return;
+
+      var stations = [];
+      tables.forEach(function (t) {
+        var meta = state.tableMetaById[t.id] || {};
+        var st = meta.station || t.station || 'Main Hall';
+        if (stations.indexOf(st) === -1) stations.push(st);
+      });
+      var attCount = tables.filter(function (t) {
+        return t.call_server_alert || t.alert || t.status === 'NEEDS_CLEANING';
+      }).length;
+
+      var activeCid = state.activeCameraId || 'default';
+      var thisCamCount = tables.filter(function (t) { return (t.camera_id || 'default') === activeCid; }).length;
+      var chips = [
+        { key: 'all', label: S.t('filter_all') + ' (' + tables.length + ')' },
+        { key: '__this_cam__', label: S.t('filter_this_cam') + ' (' + thisCamCount + ')' },
+        { key: 'attention', label: S.t('filter_attention') + (attCount ? ' (' + attCount + ')' : ''), warn: attCount > 0 }
+      ].concat(stations.map(function (st) {
+        return { key: st, label: st };
+      }));
+
+      chipBox.innerHTML = chips.map(function (c) {
+        var active = state.tableFilter === c.key;
+        var bg = active ? 'var(--gold-soft)' : 'var(--surface-elevated)';
+        var col = active ? 'var(--gold)' : (c.warn ? 'var(--amber)' : 'var(--text-muted)');
+        var brd = active ? 'var(--gold)' : (c.warn ? 'rgba(245,158,11,0.45)' : 'var(--border)');
+        return (
+          '<button type="button" onclick="setTableFilter(\'' + S.esc(c.key) + '\')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer transition-all" style="background:' + bg + '; color:' + col + '; border:1px solid ' + brd + ';">' +
+            S.esc(c.label) +
+          '</button>'
+        );
+      }).join('');
     }
 
     function renderDashboard() {
@@ -1212,6 +1778,8 @@
       document.getElementById('kpi-alerts').textContent = String(alerts);
       document.getElementById('kpi-clean').textContent = String(clean);
 
+      renderFilterChips(tables);
+
       var container = document.getElementById('table-cards');
       if (!tables.length) {
         container.innerHTML =
@@ -1222,10 +1790,25 @@
         return;
       }
 
-      container.innerHTML = tables.map(function (tbl) {
+      var activeCid = state.activeCameraId || 'default';
+      var filtered = tables.filter(function (t) {
+        if (state.tableFilter === 'all') return true;
+        if (state.tableFilter === '__this_cam__') return (t.camera_id || 'default') === activeCid;
+        if (state.tableFilter === 'attention') return t.call_server_alert || t.alert || t.status === 'NEEDS_CLEANING';
+        var meta = state.tableMetaById[t.id] || {};
+        return (meta.station || t.station || 'Main Hall') === state.tableFilter;
+      });
+      filtered.sort(function (a, b) {
+        var pa = tablePriority(a), pb = tablePriority(b);
+        if (pa !== pb) return pa - pb;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+
+      container.innerHTML = filtered.map(function (tbl) {
         var meta = state.tableMetaById[tbl.id] || {};
         var cap = Number(meta.capacity) || 4;
-        var station = meta.station || 'Main Hall';
+        var station = meta.station || tbl.station || 'Main Hall';
+        var camId = tbl.camera_id || meta.camera_id || 'default';
         var timeStr = S.fmtElapsed(tbl.elapsed_seconds || 0);
         var pct = Math.min(100, Math.round(((tbl.elapsed_seconds || 0) / Math.max(1, state.alertThreshold)) * 100));
 
@@ -1244,7 +1827,7 @@
         }
 
         return (
-          '<div class="lux-card-elevated p-3.5 rounded-xl transition-all" style="border-left: 3px solid ' + accent + ';">' +
+          '<div onclick="if(!event.target.closest(\'button\')) switchActiveCamera(\'' + S.esc(camId) + '\', true)" class="lux-card-elevated p-3.5 rounded-xl transition-all cursor-pointer" style="border-left: 3px solid ' + accent + ';">' +
             '<div class="flex justify-between items-start gap-2">' +
               '<div class="min-w-0">' +
                 '<div class="font-bold text-sm flex items-center gap-2 flex-wrap">' +
@@ -1387,12 +1970,17 @@
       document.getElementById('view-calibration').classList.toggle('hidden', tab !== 'calibration');
       document.getElementById('side-dash').classList.toggle('active', tab === 'dashboard');
       document.getElementById('side-calib').classList.toggle('active', tab === 'calibration');
-      if (tab === 'calibration') initCalibration();
-      else setTimeout(fitStage, 40);
+      if (tab === 'calibration') {
+        stopMatrixLoop();
+        initCalibration();
+      } else {
+        if (state.floorView === 'matrix') startMatrixLoop();
+        setTimeout(fitStage, 40);
+      }
     };
 
     /* ==============================
-       1-Step Smart Calibration + Vertex Dragging
+       1-Step Camera-Scoped Smart Calibration
     ============================== */
     var calibViewport = document.getElementById('calibViewport');
     var calibCanvas = document.getElementById('calibCanvas');
@@ -1400,13 +1988,20 @@
     var snapshotImg = new Image();
     var calibZoom = 1.0;
     var selectedColor = PALETTE[0];
-    var editingIdx = null;
+    var editingTableId = null;
     var editLayer = 'surface';
     var surfPts = [];
     var detPts = [];
     var waitPts = [];
     var draggingVertex = null;
     var autoRingTimer = null;
+
+    function getCalibTables() {
+      var cid = state.calibCameraId || 'default';
+      return state.configuredTables.filter(function (t) {
+        return (t.camera_id || 'default') === cid;
+      });
+    }
 
     function renderPalette() {
       document.getElementById('color-palette-picker').innerHTML = PALETTE.map(function (c) {
@@ -1430,19 +2025,52 @@
       return surfPts;
     }
 
-    async function initCalibration() {
+    function renderCalibCameraDropdown() {
+      var sel = document.getElementById('calibCameraSelect');
+      if (!sel) return;
+      var cams = state.cameras.length ? state.cameras : [{ id: 'default', name: 'Main Hall' }];
+      sel.innerHTML = cams.map(function (c) {
+        return '<option value="' + S.esc(c.id) + '">' + S.esc(c.name || c.id) + '</option>';
+      }).join('');
+      if (!cams.some(function (c) { return c.id === state.calibCameraId; })) {
+        state.calibCameraId = cams[0].id;
+      }
+      sel.value = state.calibCameraId;
+    }
+
+    window.onCalibCameraChange = function (cid) {
+      state.calibCameraId = cid || 'default';
+      cancelEdit();
+      var camObj = state.cameras.find(function (c) { return c.id === state.calibCameraId; });
+      if (camObj && camObj.station) {
+        document.getElementById('newTableStation').value = camObj.station;
+      }
+      renderConfigList();
+      refreshSnapshot();
+    };
+
+    async function initCalibration(forceCamId) {
+      state.calibCameraId = forceCamId || state.activeCameraId || 'default';
       try {
-        var res = await fetch('/api/tables');
-        state.configuredTables = await res.json();
+        var [tRes, cRes] = await Promise.all([fetch('/api/tables'), fetch('/api/cameras')]);
+        state.configuredTables = await tRes.json();
+        var cData = await cRes.json();
+        state.cameras = cData.cameras || [];
         rebuildMetaMap();
       } catch (e) {}
+      renderCalibCameraDropdown();
+      var camObj = state.cameras.find(function (c) { return c.id === state.calibCameraId; });
+      if (camObj && camObj.station) {
+        document.getElementById('newTableStation').value = camObj.station;
+      }
       renderPalette();
       renderConfigList();
       refreshSnapshot();
     }
 
     window.refreshSnapshot = function () {
-      snapshotImg.src = '/api/snapshot?t=' + Date.now();
+      var cid = encodeURIComponent(state.calibCameraId || state.activeCameraId || 'default');
+      snapshotImg.src = '/api/snapshot?camera_id=' + cid + '&t=' + Date.now();
       snapshotImg.onload = fitCalibCanvas;
     };
 
@@ -1611,8 +2239,8 @@
       if (snapshotImg.src && snapshotImg.complete) {
         cctx.drawImage(snapshotImg, 0, 0, calibCanvas.width, calibCanvas.height);
       }
-      state.configuredTables.forEach(function (t, idx) {
-        if (idx === editingIdx) return;
+      getCalibTables().forEach(function (t) {
+        if (t.id === editingTableId) return;
         var col = t.color || '#D4AF37';
         drawCalibPoly(t.waiter_polygon, 'rgba(167,139,250,0.45)', null, true, false);
         drawCalibPoly(t.detection_polygon, 'rgba(52,211,153,0.55)', null, true, false);
@@ -1631,14 +2259,16 @@
       }
       if (detPts.length < 3 || waitPts.length < 3) await computeAutoRings();
 
-      var name = document.getElementById('newTableName').value.trim() || ('Table ' + (state.configuredTables.length + 1));
+      var camTables = getCalibTables();
+      var name = document.getElementById('newTableName').value.trim() || ('Table ' + (camTables.length + 1));
       var station = document.getElementById('newTableStation').value.trim() || 'Main Hall';
       var capacity = Math.max(1, parseInt(document.getElementById('newTableCapacity').value || '4', 10));
 
       var item = {
-        id: editingIdx !== null && state.configuredTables[editingIdx] ? state.configuredTables[editingIdx].id : ('T' + Date.now()),
+        id: editingTableId !== null ? editingTableId : ('T' + Date.now()),
         name: name,
         color: selectedColor,
+        camera_id: state.calibCameraId || 'default',
         station: station,
         capacity: capacity,
         surface_polygon: surfPts,
@@ -1646,17 +2276,22 @@
         waiter_polygon: waitPts.length >= 3 ? waitPts : (detPts.length >= 3 ? detPts : surfPts)
       };
 
-      if (editingIdx !== null) state.configuredTables[editingIdx] = item;
-      else state.configuredTables.push(item);
+      if (editingTableId !== null) {
+        var pos = state.configuredTables.findIndex(function (t) { return t.id === editingTableId; });
+        if (pos >= 0) state.configuredTables[pos] = item;
+        else state.configuredTables.push(item);
+      } else {
+        state.configuredTables.push(item);
+      }
 
       cancelEdit();
       await saveAllPolygons(false);
     };
 
-    window.editTable = function (idx) {
-      var tbl = state.configuredTables[idx];
+    window.editTable = function (id) {
+      var tbl = state.configuredTables.find(function (t) { return t.id === id; });
       if (!tbl) return;
-      editingIdx = idx;
+      editingTableId = tbl.id;
       surfPts = (tbl.surface_polygon || tbl.detection_polygon || []).map(function (p) { return [p[0], p[1]]; });
       detPts = (tbl.detection_polygon || []).map(function (p) { return [p[0], p[1]]; });
       waitPts = (tbl.waiter_polygon || []).map(function (p) { return [p[0], p[1]]; });
@@ -1673,15 +2308,21 @@
     };
 
     window.editTableById = function (id) {
+      var tbl = state.configuredTables.find(function (t) { return t.id === id; });
+      var camId = tbl ? (tbl.camera_id || 'default') : (state.activeCameraId || 'default');
       setTab('calibration');
       setTimeout(function () {
-        var idx = state.configuredTables.findIndex(function (t) { return t.id === id; });
-        if (idx >= 0) editTable(idx);
+        if (state.calibCameraId !== camId) {
+          onCalibCameraChange(camId);
+          var sel = document.getElementById('calibCameraSelect');
+          if (sel) sel.value = camId;
+        }
+        editTable(id);
       }, 220);
     };
 
     window.cancelEdit = function () {
-      editingIdx = null;
+      editingTableId = null;
       surfPts = [];
       detPts = [];
       waitPts = [];
@@ -1693,17 +2334,18 @@
       drawCalib();
     };
 
-    window.deleteTable = async function (idx) {
-      state.configuredTables.splice(idx, 1);
-      if (editingIdx === idx) cancelEdit();
+    window.deleteTable = async function (id) {
+      state.configuredTables = state.configuredTables.filter(function (t) { return t.id !== id; });
+      if (editingTableId === id) cancelEdit();
       renderConfigList();
       drawCalib();
       await saveAllPolygons(false);
     };
 
     function renderConfigList() {
-      document.getElementById('zone-count-chip').textContent = S.t('tables_count', { n: state.configuredTables.length });
-      document.getElementById('configuredList').innerHTML = state.configuredTables.map(function (t, idx) {
+      var camTables = getCalibTables();
+      document.getElementById('zone-count-chip').textContent = S.t('tables_count', { n: camTables.length });
+      document.getElementById('configuredList').innerHTML = camTables.map(function (t) {
         return (
           '<li class="flex justify-between items-center p-3 rounded-xl lux-card-elevated">' +
             '<div class="flex items-center gap-2.5 min-w-0">' +
@@ -1714,8 +2356,8 @@
               '</div>' +
             '</div>' +
             '<div class="flex gap-1">' +
-              '<button onclick="editTable(' + idx + ')" class="lux-btn-ghost px-2 py-1 rounded-lg text-[10px]">✎</button>' +
-              '<button onclick="deleteTable(' + idx + ')" class="lux-btn-ghost px-2 py-1 rounded-lg text-[10px]" style="color:var(--rose);">✕</button>' +
+              '<button onclick="editTable(\'' + S.esc(t.id) + '\')" class="lux-btn-ghost px-2 py-1 rounded-lg text-[10px]">✎</button>' +
+              '<button onclick="deleteTable(\'' + S.esc(t.id) + '\')" class="lux-btn-ghost px-2 py-1 rounded-lg text-[10px]" style="color:var(--rose);">✕</button>' +
             '</div>' +
           '</li>'
         );
@@ -1735,6 +2377,182 @@
     /* ==============================
        Settings + Diagnostics + QR
     ============================== */
+    window.selectOperationMode = function (mode) {
+      state.operationMode = mode === 'multi' ? 'multi' : 'single';
+      document.querySelectorAll('.opmode-card').forEach(function (el) {
+        var active = el.getAttribute('data-opmode') === state.operationMode;
+        el.style.borderColor = active ? 'var(--gold)' : 'var(--border)';
+        el.style.background = active ? 'var(--gold-soft)' : 'var(--surface)';
+      });
+    };
+
+    function renderGpuPresetCards(name) {
+      state.selectedGpuPreset = name || 'balanced';
+      document.querySelectorAll('.gpupreset-card').forEach(function (el) {
+        var active = el.getAttribute('data-gpupreset') === state.selectedGpuPreset;
+        el.style.borderColor = active ? 'var(--gold)' : 'var(--border)';
+        el.style.background = active ? 'var(--gold-soft)' : 'var(--surface)';
+      });
+    }
+
+    window.selectGpuPreset = function (name) {
+      renderGpuPresetCards(name);
+      var p = (state.gpuPresetsMap && state.gpuPresetsMap[name]) || null;
+      if (!p) return;
+      document.getElementById('setting-target-ai-fps').value = p.target_ai_fps;
+      document.getElementById('gpu-fps-val').textContent = p.target_ai_fps + ' FPS';
+      document.getElementById('setting-jpeg-quality').value = p.jpeg_quality;
+      document.getElementById('gpu-jpeg-val').textContent = p.jpeg_quality + '%';
+      document.getElementById('setting-imgsz').value = String(p.inference_imgsz);
+      document.getElementById('setting-max-batch').value = String(p.max_batch_size);
+      document.getElementById('setting-precision').value = p.precision_mode;
+      document.getElementById('setting-decode-width').value = String(p.max_decode_width);
+      document.getElementById('setting-focus-boost').checked = !!p.focus_boost_enabled;
+      document.getElementById('setting-eco-idle').checked = !!p.eco_idle_enabled;
+      document.getElementById('setting-motion-gate').checked = !!p.motion_gate_enabled;
+      document.getElementById('setting-roi-crop').checked = !!p.roi_crop_enabled;
+    };
+
+    window.onGpuControlTweak = function () {
+      renderGpuPresetCards('custom');
+    };
+
+    window.runGpuBenchmark = async function () {
+      var resEl = document.getElementById('gpu-bench-result');
+      var btn = document.getElementById('gpu-bench-btn');
+      btn.disabled = true;
+      resEl.style.color = 'var(--amber)';
+      resEl.textContent = 'Running FP16 vs FP32 benchmark...';
+      try {
+        var r = await (await fetch('/api/gpu/benchmark', { method: 'POST' })).json();
+        if (!r.supported) {
+          resEl.style.color = 'var(--rose)';
+          resEl.textContent = r.message || 'CUDA unavailable';
+        } else {
+          resEl.style.color = 'var(--sage)';
+          resEl.textContent = 'FP16: ' + (r.fp16_ms != null ? r.fp16_ms + 'ms' : 'err') +
+            ' | FP32: ' + (r.fp32_ms != null ? r.fp32_ms + 'ms' : 'err') +
+            ' (Best: ' + String(r.recommended || '').toUpperCase() + ')';
+        }
+      } catch (e) {
+        resEl.style.color = 'var(--rose)';
+        resEl.textContent = 'Benchmark failed';
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.exportTensorRtEngine = async function () {
+      var resEl = document.getElementById('gpu-bench-result');
+      resEl.style.color = 'var(--amber)';
+      resEl.textContent = 'Checking TensorRT...';
+      try {
+        var r = await (await fetch('/api/gpu/export_tensorrt', { method: 'POST' })).json();
+        resEl.style.color = r.status === 'ok' ? 'var(--sage)' : 'var(--amber)';
+        resEl.textContent = r.message || r.status;
+      } catch (e) {
+        resEl.style.color = 'var(--rose)';
+        resEl.textContent = 'Export failed';
+      }
+    };
+
+    function maskUrlCreds(src) {
+      var s = String(src || '');
+      var idx = s.indexOf('://');
+      if (idx === -1) return s;
+      var at = s.indexOf('@', idx);
+      if (at === -1) return s;
+      var auth = s.slice(idx + 3, at);
+      var cIdx = auth.indexOf(':');
+      if (cIdx === -1) return s;
+      return s.slice(0, idx + 3) + auth.slice(0, cIdx) + ':***@' + s.slice(at + 1);
+    }
+
+    async function renderChannelsManager() {
+      try {
+        var [camResp, vidResp] = await Promise.all([fetch('/api/cameras'), fetch('/api/videos')]);
+        var camData = await camResp.json();
+        var vidData = await vidResp.json();
+        var cams = camData.cameras || [];
+        state.cameras = cams;
+        var mp4s = (vidData.videos || []).filter(function (v) { return v.kind === 'file'; }).map(function (v) { return v.name; });
+
+        document.getElementById('channels-mgr-count').textContent = cams.length + ' CH';
+        var list = document.getElementById('channels-mgr-list');
+        list.innerHTML = cams.map(function (c) {
+          var h = c.health || {};
+          var m = c.metrics || {};
+          var dotCol = h.online ? 'var(--sage)' : (c.enabled ? 'var(--amber)' : 'var(--text-faint)');
+          var fpsTxt = h.online ? (Math.round(m.ai_fps || 0) + ' AI fps') : (h.paused ? 'PAUSED' : 'OFFLINE');
+          var datalistId = 'dl-' + c.id;
+          return (
+            '<div class="p-2.5 rounded-xl lux-card space-y-2" data-cam-row="' + S.esc(c.id) + '">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:' + dotCol + ';"></span>' +
+                  '<span class="text-[10px] font-mono-lux font-bold" style="color:var(--gold);">' + S.esc(c.id) + '</span>' +
+                  '<span class="text-[10px] font-mono-lux" style="color:var(--text-muted);">' + S.esc(fpsTxt) + '</span>' +
+                '</div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<label class="flex items-center gap-1 text-[10px] cursor-pointer"><input type="checkbox" class="cam-enabled accent-amber-400" ' + (c.enabled ? 'checked' : '') + ' />On</label>' +
+                  '<button type="button" onclick="previewChannelSnap(\'' + S.esc(c.id) + '\')" class="lux-btn-ghost px-2 py-0.5 rounded text-[10px]">' + S.esc(S.t('channels_preview_btn')) + '</button>' +
+                  '<button type="button" onclick="saveChannelRow(\'' + S.esc(c.id) + '\')" class="lux-btn-gold px-2 py-0.5 rounded text-[10px]">' + S.esc(S.t('channels_save_btn')) + '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">' +
+                '<input type="text" class="cam-name lux-input px-2 py-1 rounded text-[11px]" value="' + S.esc(c.name) + '" />' +
+                '<input type="text" class="cam-station lux-input px-2 py-1 rounded text-[11px]" value="' + S.esc(c.station || 'Main Hall') + '" />' +
+                '<input type="text" list="' + S.esc(datalistId) + '" class="cam-source lux-input px-2 py-1 rounded text-[11px] font-mono-lux" value="' + S.esc(c.source) + '" title="' + S.esc(maskUrlCreds(c.source)) + '" />' +
+                '<datalist id="' + S.esc(datalistId) + '">' + mp4s.map(function (f) { return '<option value="' + S.esc(f) + '"></option>'; }).join('') + '</datalist>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      } catch (e) {}
+    }
+
+    window.saveChannelRow = async function (cid) {
+      var row = document.querySelector('[data-cam-row="' + cid + '"]');
+      if (!row) return;
+      var payload = {
+        id: cid,
+        name: row.querySelector('.cam-name').value.trim() || cid,
+        station: row.querySelector('.cam-station').value.trim() || 'Main Hall',
+        source: row.querySelector('.cam-source').value.trim(),
+        enabled: row.querySelector('.cam-enabled').checked,
+        loop: true
+      };
+      await fetch('/api/cameras/' + encodeURIComponent(cid), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      await renderChannelsManager();
+      await loadVideoPicker();
+      renderMatrix(true);
+    };
+
+    window.addChannelRow = async function () {
+      var name = document.getElementById('new-cam-name').value.trim();
+      var station = document.getElementById('new-cam-station').value.trim() || 'Main Hall';
+      var source = document.getElementById('new-cam-source').value.trim();
+      if (!name || !source) return;
+      await fetch('/api/cameras', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, station: station, source: source, enabled: true, loop: true })
+      });
+      document.getElementById('new-cam-name').value = '';
+      document.getElementById('new-cam-source').value = '';
+      await renderChannelsManager();
+      await loadVideoPicker();
+      renderMatrix(true);
+    };
+
+    window.previewChannelSnap = function (cid) {
+      window.open('/api/snapshot?camera_id=' + encodeURIComponent(cid) + '&t=' + Date.now(), '_blank');
+    };
+
     window.selectPreset = function (name) {
       state.selectedPreset = name;
       document.querySelectorAll('.preset-card').forEach(function (el) {
@@ -1768,8 +2586,9 @@
 
     async function loadDiagnosticsLists() {
       try {
+        var camQ = '?camera_id=' + encodeURIComponent(state.activeCameraId || 'default');
         var [mRes, cmRes, vRes, cvRes] = await Promise.all([
-          fetch('/api/models'), fetch('/api/model'), fetch('/api/videos'), fetch('/api/video_source')
+          fetch('/api/models'), fetch('/api/model'), fetch('/api/videos'), fetch('/api/video_source' + camQ)
         ]);
         var models = (await mRes.json()).models || [];
         var curModel = (await cmRes.json()).current_model;
@@ -1804,7 +2623,7 @@
     };
 
     window.onVideoSourceChange = async function (name, streamUrl) {
-      var body = { video_name: name };
+      var body = { video_name: name, camera_id: state.activeCameraId || 'default' };
       if (streamUrl) body.stream_url = streamUrl;
       else if (name === 'android_ip_cam') body.stream_url = state.androidCamUrl;
       var res = await fetch('/api/video_source', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -1813,7 +2632,9 @@
         smoothBoxes = {};
         syncVideoPickerLabel();
         renderVideoDropdown();
-        liveStream.src = (state.annotatedStream ? '/video_feed?t=' : '/video_feed?raw=1&t=') + Date.now();
+        if (state.floorView === 'live') {
+          liveStream.src = getLiveFeedUrl(state.activeCameraId);
+        }
         var diagSel = document.getElementById('diag-video-dropdown');
         if (diagSel) diagSel.value = name;
       }
@@ -1827,7 +2648,35 @@
 
       try {
         var s = await (await fetch('/api/settings')).json();
+        selectOperationMode(s.operation_mode || 'single');
+        var autoChk = document.getElementById('setting-auto-single-live');
+        if (autoChk) autoChk.checked = state.autoSingleInLive;
+        try {
+          var camResp = await (await fetch('/api/cameras')).json();
+          var camSel = document.getElementById('setting-active-camera');
+          var cams = camResp.cameras || [];
+          state.cameras = cams;
+          camSel.innerHTML = cams.map(function (c) {
+            return '<option value="' + S.esc(c.id) + '">' + S.esc(c.name) + ' (' + S.esc(c.source) + ')</option>';
+          }).join('');
+          camSel.value = camResp.active_camera_id || s.active_camera_id || 'default';
+        } catch (err) {}
         selectPreset(s.venue_preset || 'bistro');
+        state.gpuPresetsMap = s.gpu_presets || {};
+        renderGpuPresetCards(s.performance_preset || 'balanced');
+        document.getElementById('setting-target-ai-fps').value = s.target_ai_fps || 7;
+        document.getElementById('gpu-fps-val').textContent = (s.target_ai_fps || 7) + ' FPS';
+        document.getElementById('setting-jpeg-quality').value = s.jpeg_quality || 80;
+        document.getElementById('gpu-jpeg-val').textContent = (s.jpeg_quality || 80) + '%';
+        document.getElementById('setting-imgsz').value = String(s.inference_imgsz || 640);
+        document.getElementById('setting-max-batch').value = String(s.max_batch_size || 7);
+        document.getElementById('setting-precision').value = s.precision_mode || 'auto';
+        document.getElementById('setting-decode-width').value = String(s.max_decode_width != null ? s.max_decode_width : 1280);
+        document.getElementById('setting-focus-boost').checked = s.focus_boost_enabled !== false;
+        document.getElementById('setting-eco-idle').checked = s.eco_idle_enabled !== false;
+        document.getElementById('setting-motion-gate').checked = !!s.motion_gate_enabled;
+        document.getElementById('setting-roi-crop').checked = !!s.roi_crop_enabled;
+        renderChannelsManager();
         document.getElementById('setting-alert-threshold').value = s.alert_threshold_sec || 90;
         document.getElementById('sla-val').textContent = String(Math.round(s.alert_threshold_sec || 90));
         document.getElementById('setting-show-boxes-lux').checked = state.showTrackers;
@@ -1865,12 +2714,32 @@
     };
 
     window.saveSettingsForm = async function () {
+      var autoChk = document.getElementById('setting-auto-single-live');
+      if (autoChk) {
+        state.autoSingleInLive = autoChk.checked;
+        localStorage.setItem('saloon_auto_single_live', state.autoSingleInLive ? 'true' : 'false');
+      }
       state.showTrackers = document.getElementById('setting-show-boxes-lux').checked;
       localStorage.setItem('saloon_trackers', state.showTrackers ? 'true' : 'false');
       syncTrackersUi();
       drawLiveOverlay();
 
+      var camSelEl = document.getElementById('setting-active-camera');
+      var nextActiveCam = camSelEl && camSelEl.value ? camSelEl.value : state.activeCameraId;
       var payload = {
+        operation_mode: state.operationMode || 'single',
+        active_camera_id: nextActiveCam,
+        performance_preset: state.selectedGpuPreset || 'balanced',
+        target_ai_fps: parseFloat(document.getElementById('setting-target-ai-fps').value),
+        jpeg_quality: parseInt(document.getElementById('setting-jpeg-quality').value, 10),
+        inference_imgsz: parseInt(document.getElementById('setting-imgsz').value, 10),
+        max_batch_size: parseInt(document.getElementById('setting-max-batch').value, 10),
+        precision_mode: document.getElementById('setting-precision').value,
+        max_decode_width: parseInt(document.getElementById('setting-decode-width').value, 10),
+        focus_boost_enabled: document.getElementById('setting-focus-boost').checked,
+        eco_idle_enabled: document.getElementById('setting-eco-idle').checked,
+        motion_gate_enabled: document.getElementById('setting-motion-gate').checked,
+        roi_crop_enabled: document.getElementById('setting-roi-crop').checked,
         venue_preset: state.selectedPreset,
         alert_threshold_sec: parseFloat(document.getElementById('setting-alert-threshold').value),
         gesture_enabled: document.getElementById('setting-gesture-enabled').checked,
@@ -1892,8 +2761,30 @@
       if (res.ok) {
         state.privacyBlur = payload.privacy_blur;
         state.alertThreshold = payload.alert_threshold_sec;
+        state.operationMode = payload.operation_mode;
+        if (nextActiveCam !== state.activeCameraId) {
+          state.activeCameraId = nextActiveCam;
+          smoothBoxes = {};
+          if (state.floorView === 'live') {
+            liveStream.src = getLiveFeedUrl(nextActiveCam);
+          } else if (state.floorView === 'floorplan') {
+            floorBackdropImg.src = '/api/snapshot?camera_id=' + encodeURIComponent(nextActiveCam) + '&t=' + Date.now();
+          }
+        }
+        await loadVideoPicker();
         syncPrivacyUi();
+        syncOpModePill();
         document.getElementById('preset-pill').textContent = state.selectedPreset.replace('_', ' ').toUpperCase();
+        if (state.autoSingleInLive) {
+          if (payload.operation_mode === 'multi' && state.floorView !== 'matrix') {
+            setFloorView('matrix');
+          } else if (payload.operation_mode === 'single' && state.floorView === 'matrix') {
+            setFloorView('live');
+          }
+        }
+        renderMatrix(true);
+        drawLiveOverlay();
+        drawFloorplan();
         closeSettingsModal();
       }
     };
@@ -1946,6 +2837,14 @@
       if (state.overlay && Array.isArray(state.overlay.table_polygons)) {
         state.overlay.table_polygons.forEach(function (t) { map[t.id] = t; });
       }
+      if (state.overlaysByCamera) {
+        Object.keys(state.overlaysByCamera).forEach(function (cid) {
+          var ov = state.overlaysByCamera[cid];
+          if (ov && Array.isArray(ov.table_polygons)) {
+            ov.table_polygons.forEach(function (t) { map[t.id] = t; });
+          }
+        });
+      }
       state.tableMetaById = map;
     }
 
@@ -1963,13 +2862,21 @@
       syncPrivacyUi();
       fitStage();
       startOverlayLoop();
-      loadVideoPicker();
 
       try {
-        var [tRes, sRes] = await Promise.all([fetch('/api/tables'), fetch('/api/settings')]);
+        var [tRes, sRes, cRes] = await Promise.all([
+          fetch('/api/tables'),
+          fetch('/api/settings'),
+          fetch('/api/cameras')
+        ]);
         state.configuredTables = await tRes.json();
         var s = await sRes.json();
+        var cData = await cRes.json();
+        state.cameras = cData.cameras || [];
         state.privacyBlur = !!s.privacy_blur;
+        state.operationMode = s.operation_mode || 'single';
+        state.activeCameraId = cData.active_camera_id || s.active_camera_id || 'default';
+        state.calibCameraId = state.activeCameraId;
         state.selectedPreset = s.venue_preset || 'bistro';
         state.alertThreshold = s.alert_threshold_sec || 90;
         syncPrivacyUi();
@@ -1977,16 +2884,50 @@
         rebuildMetaMap();
       } catch (e) {}
 
+      syncOpModePill();
+      if (state.floorView === 'live' && state.autoSingleInLive && state.operationMode === 'multi') {
+        syncBackendModeForView('live');
+      }
+      if (state.floorView === 'live') {
+        liveStream.src = getLiveFeedUrl(state.activeCameraId);
+      }
+      loadVideoPicker();
+
       S.connectWS(function (data) {
         state.tables = data.tables || [];
+        if (data.operation_mode && data.operation_mode !== state.operationMode) {
+          state.operationMode = data.operation_mode;
+          syncOpModePill();
+        }
+        if (data.active_camera_id && data.active_camera_id !== state.activeCameraId) {
+          state.activeCameraId = data.active_camera_id;
+          smoothBoxes = {};
+          if (state.floorView === 'live') {
+            liveStream.src = getLiveFeedUrl(state.activeCameraId);
+          }
+          loadVideoPicker();
+        }
         if (data.alert_threshold) state.alertThreshold = data.alert_threshold;
         if (data.overlay) state.overlay = data.overlay;
+        if (data.overlays_by_camera) state.overlaysByCamera = data.overlays_by_camera;
+        if (data.cameras_health) state.camerasHealth = data.cameras_health;
         rebuildMetaMap();
 
         state.fps = data.fps || 0;
         state.frameMs = data.frame_ms || 0;
         state.device = data.device || '';
         document.getElementById('diag-telemetry').textContent = Math.round(state.fps) + ' fps · ' + Math.round(state.frameMs) + ' ms · ' + state.device;
+        if (data.gpu) {
+          var g = data.gpu;
+          var gpuBar = document.getElementById('gpu-telemetry-bar');
+          if (gpuBar) {
+            var vramTxt = 'VRAM ' + (g.vram_used_mb || 0) + '/' + (g.vram_total_mb || 0) + ' MB';
+            var utilTxt = g.gpu_util_pct != null ? (' · GPU ' + g.gpu_util_pct + '%') : '';
+            var tempTxt = g.gpu_temp_c != null ? (' (' + g.gpu_temp_c + '°C)') : '';
+            var batchTxt = ' · Batch ' + Math.round(g.batch_ms || 0) + 'ms (x' + (g.batch_size || 1) + ' · ' + (g.precision || '') + ')';
+            gpuBar.textContent = vramTxt + utilTxt + tempTxt + batchTxt;
+          }
+        }
 
         var nxt = data.next_free_table;
         if (nxt) {
@@ -2002,6 +2943,7 @@
         }
 
         renderDashboard();
+        if (state.floorView === 'matrix') renderMatrix(false);
         drawLiveOverlay();
         drawFloorplan();
       }, function (connState) {

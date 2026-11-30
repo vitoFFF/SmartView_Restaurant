@@ -235,3 +235,29 @@ html, body {
   50% { opacity: 0.45; }
 }
 .pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
+
+/* Operation Mode & GPU Preset selector cards */
+.opmode-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.opmode-card:hover {
+  border-color: var(--gold);
+}
+.gpupreset-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.gpupreset-card:hover {
+  border-color: var(--gold);
+}
+.preset-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.preset-card:hover {
+  border-color: var(--gold);
+}

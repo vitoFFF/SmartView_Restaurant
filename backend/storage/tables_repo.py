@@ -24,7 +24,7 @@ def generate_auto_rings(
     seating_pad: float = 0.06,
     waiter_pad: float = 0.12,
 ) -> Dict[str, List[List[float]]]:
-    """Generate clamped [0, 1] seating & waiter rings around a table surface polygon."""
+    '''Generate clamped [0, 1] seating & waiter rings around a table surface polygon.'''
     if len(surface_polygon) < 3:
         raise ValueError("surface_polygon must contain at least 3 points")
 
@@ -47,7 +47,7 @@ def generate_auto_rings(
 
 
 class TablesRepository:
-    """Thread-safe repository for `tables_config.json` with station & capacity defaults."""
+    '''Thread-safe repository for `tables_config.json` with camera_id, station & capacity defaults.'''
 
     def __init__(self, path: Path = TABLES_CONFIG_PATH) -> None:
         self.path = Path(path)
@@ -58,6 +58,7 @@ class TablesRepository:
         item = dict(raw)
         item.setdefault("color", "#06b6d4")
         item.setdefault("station", "Main Hall")
+        item["camera_id"] = str(item.get("camera_id") or "default").strip() or "default"
         item["capacity"] = int(item.get("capacity") or 4)
         return item
 

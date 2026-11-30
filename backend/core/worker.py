@@ -3,8 +3,9 @@ from __future__ import annotations
 import threading
 import time
 from collections import deque
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -240,7 +241,6 @@ def draw_flag_hud(
 
 
 def _apply_privacy_blur(frame: np.ndarray, detections: List[Dict[str, Any]]) -> None:
-    """Blur upper head/face region of detected persons in-place when privacy_blur is enabled."""
     h, w = frame.shape[:2]
     for det in detections:
         x1, y1, x2, y2 = det["box"]
@@ -253,8 +253,43 @@ def _apply_privacy_blur(frame: np.ndarray, detections: List[Dict[str, Any]]) -> 
             frame[ry1:ry2, rx1:rx2] = cv2.GaussianBlur(roi, (23, 23), 0)
 
 
+@dataclass
+class CameraRuntimeState:
+    camera_id: str
+    latest_jpeg: Optional[bytes] = None
+    latest_raw_jpeg: Optional[bytes] = None
+    latest_thumb_jpeg: Optional[bytes] = None
+    latest_raw_frame: Optional[np.ndarray] = None
+    latest_annotated_frame: Optional[np.ndarray] = None
+    latest_timestamp: float = 0.0
+    latest_thumb_ts: float = 0.0
+    latest_overlay: Dict[str, Any] = field(default_factory=lambda: {"detections": [], "table_polygons": []})
+    last_frame_seq: int = -1
+    last_infer_time: float = 0.0
+    last_gpu_infer_time: float = 0.0
+    prev_motion_tiny: Optional[np.ndarray] = None
+    last_vision_output: Optional[Tuple[Dict[str, List[int]], List[Any], Dict[str, Any]]] = None
+    empty_frames_streak: int = 0
+    is_idle_throttled: bool = False
+    skipped_motion_frames: int = 0
+    frame_times: deque = field(default_factory=lambda: deque(maxlen=30))
+    fps: float = 0.0
+    frame_ms: float = 0.0
+    total_people: int = 0
+    active_waiters: int = 0
+    person_track_ids: set = field(default_factory=set)
+    person_frames_since_seen: Dict[int, int] = field(default_factory=dict)
+    total_people_ema: float = 0.0
+    trails: Dict[int, deque] = field(default_factory=dict)
+
+
 class InferenceWorker:
-    """Background inference worker skipping duplicate frames via CameraManager.frame_seq."""
+    '''
+    Dual-mode inference worker optimized for GTX 1660 Ti (6 GB VRAM):
+    - `single` mode: dedicated zero-batch fast path on active_camera_id.
+    - `multi` mode: dynamic micro-batched inference with focus priority,
+      eco-idle throttling, motion-gate skip, and lazy JPEG/thumbnail encoding.
+    '''
 
     def __init__(
         self,
@@ -263,39 +298,186 @@ class InferenceWorker:
         table_manager: TableStateManager,
         gesture_engine: CallServerGestureEngine,
         start_immediately: bool = True,
+        operation_mode: str = "single",
+        active_camera_id: str = "default",
+        target_ai_fps: float = 7.0,
+        focus_boost_enabled: bool = True,
+        focus_fps: float = 11.0,
+        eco_idle_enabled: bool = True,
+        idle_fps: float = 2.5,
+        motion_gate_enabled: bool = False,
+        motion_threshold: float = 3.0,
+        max_batch_size: int = 7,
+        jpeg_quality: int = 80,
+        matrix_fps: float = 1.5,
     ) -> None:
         self.camera = camera
         self.vision = vision_engine
         self.state_manager = table_manager
         self.gesture_engine = gesture_engine
         self.running = True
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
+
+        self.operation_mode: str = "multi" if operation_mode == "multi" else "single"
+        self.active_camera_id: str = str(active_camera_id or "default")
+        self.target_ai_fps: float = float(max(1.0, target_ai_fps))
+        self.focus_boost_enabled: bool = bool(focus_boost_enabled)
+        self.focus_fps: float = float(max(2.0, focus_fps))
+        self.eco_idle_enabled: bool = bool(eco_idle_enabled)
+        self.idle_fps: float = float(max(0.5, idle_fps))
+        self.motion_gate_enabled: bool = bool(motion_gate_enabled)
+        self.motion_threshold: float = float(max(0.5, motion_threshold))
+        self.max_batch_size: int = int(max(1, min(16, max_batch_size)))
+        self.jpeg_quality: int = int(max(45, min(95, jpeg_quality)))
+        self.matrix_fps: float = float(max(0.5, matrix_fps))
 
         self.show_boxes: bool = True
         self.show_hud: bool = True
+        self.person_grace_frames: int = 5
 
-        self.latest_jpeg: Optional[bytes] = None
-        self.latest_raw_jpeg: Optional[bytes] = None
-        self.latest_raw_frame: Optional[np.ndarray] = None
-        self.latest_annotated_frame: Optional[np.ndarray] = None
-        self.latest_timestamp: float = 0.0
-        self.latest_overlay: Dict[str, Any] = {"detections": [], "table_polygons": []}
+        self._cam_states: Dict[str, CameraRuntimeState] = {}
+        self._annotated_watchers: Dict[str, int] = {}
+        self._pause_event = threading.Event()
+        self._pause_ack = threading.Event()
+        self._last_loop_mode: str = self.operation_mode
 
-        self._last_frame_seq: int = -1
         self.frame_times: deque = deque(maxlen=30)
         self.fps: float = 0.0
         self.frame_ms: float = 0.0
-
-        self.total_people: int = 0
-        self.person_track_ids: set = set()
-        self.person_frames_since_seen: Dict[int, int] = {}
-        self.person_grace_frames: int = 5
-        self.total_people_ema: float = 0.0
-        self.trails: Dict[int, deque] = {}
+        self.last_batch_ms: float = 0.0
+        self.last_batch_size: int = 1
 
         self.thread: Optional[threading.Thread] = None
         if start_immediately:
             self.start()
+
+    def _get_cam_state(self, camera_id: Optional[str] = None) -> CameraRuntimeState:
+        cid = str(camera_id or self.active_camera_id or "default")
+        with self.lock:
+            if cid not in self._cam_states:
+                self._cam_states[cid] = CameraRuntimeState(camera_id=cid)
+            return self._cam_states[cid]
+
+    def configure_mode(
+        self,
+        operation_mode: Optional[str] = None,
+        active_camera_id: Optional[str] = None,
+        target_ai_fps: Optional[float] = None,
+        focus_boost_enabled: Optional[bool] = None,
+        focus_fps: Optional[float] = None,
+        eco_idle_enabled: Optional[bool] = None,
+        idle_fps: Optional[float] = None,
+        motion_gate_enabled: Optional[bool] = None,
+        motion_threshold: Optional[float] = None,
+        max_batch_size: Optional[int] = None,
+        jpeg_quality: Optional[int] = None,
+        matrix_fps: Optional[float] = None,
+    ) -> None:
+        with self.lock:
+            if operation_mode in ("single", "multi"):
+                self.operation_mode = operation_mode
+            if active_camera_id:
+                self.active_camera_id = str(active_camera_id)
+            if target_ai_fps is not None:
+                self.target_ai_fps = float(max(1.0, target_ai_fps))
+            if focus_boost_enabled is not None:
+                self.focus_boost_enabled = bool(focus_boost_enabled)
+            if focus_fps is not None:
+                self.focus_fps = float(max(2.0, focus_fps))
+            if eco_idle_enabled is not None:
+                self.eco_idle_enabled = bool(eco_idle_enabled)
+            if idle_fps is not None:
+                self.idle_fps = float(max(0.5, idle_fps))
+            if motion_gate_enabled is not None:
+                self.motion_gate_enabled = bool(motion_gate_enabled)
+            if motion_threshold is not None:
+                self.motion_threshold = float(max(0.5, motion_threshold))
+            if max_batch_size is not None:
+                self.max_batch_size = int(max(1, min(16, int(max_batch_size))))
+            if jpeg_quality is not None:
+                self.jpeg_quality = int(max(45, min(95, int(jpeg_quality))))
+            if matrix_fps is not None:
+                self.matrix_fps = float(max(0.5, matrix_fps))
+
+    def add_annotated_watcher(self, camera_id: Optional[str]) -> None:
+        cid = str(camera_id or self.active_camera_id or "default")
+        with self.lock:
+            self._annotated_watchers[cid] = self._annotated_watchers.get(cid, 0) + 1
+
+    def remove_annotated_watcher(self, camera_id: Optional[str]) -> None:
+        cid = str(camera_id or self.active_camera_id or "default")
+        with self.lock:
+            cnt = self._annotated_watchers.get(cid, 0)
+            if cnt <= 1:
+                self._annotated_watchers.pop(cid, None)
+            else:
+                self._annotated_watchers[cid] = cnt - 1
+
+    @property
+    def latest_jpeg(self) -> Optional[bytes]:
+        return self._get_cam_state().latest_jpeg
+
+    @property
+    def latest_raw_jpeg(self) -> Optional[bytes]:
+        return self._get_cam_state().latest_raw_jpeg
+
+    @property
+    def latest_raw_frame(self) -> Optional[np.ndarray]:
+        return self._get_cam_state().latest_raw_frame
+
+    @property
+    def latest_annotated_frame(self) -> Optional[np.ndarray]:
+        return self._get_cam_state().latest_annotated_frame
+
+    @property
+    def latest_timestamp(self) -> float:
+        return self._get_cam_state().latest_timestamp
+
+    @property
+    def latest_overlay(self) -> Dict[str, Any]:
+        return self._get_cam_state().latest_overlay
+
+    @property
+    def total_people(self) -> int:
+        with self.lock:
+            if self.operation_mode == "single":
+                return self._get_cam_state().total_people
+            active_cids = set(self.camera.get_camera_ids(enabled_only=True))
+            return sum(st.total_people for cid, st in self._cam_states.items() if cid in active_cids)
+
+    def get_stream_snapshot(self, camera_id: Optional[str] = None, raw: bool = False) -> Tuple[Optional[bytes], float]:
+        st = self._get_cam_state(camera_id)
+        with self.lock:
+            if raw:
+                return st.latest_raw_jpeg, st.latest_timestamp
+            return (st.latest_jpeg or st.latest_raw_jpeg), st.latest_timestamp
+
+    def get_thumbnail_jpeg(self, camera_id: Optional[str] = None) -> Optional[bytes]:
+        st = self._get_cam_state(camera_id)
+        with self.lock:
+            return st.latest_thumb_jpeg or st.latest_raw_jpeg
+
+    def get_latest_raw_frame(self, camera_id: Optional[str] = None) -> Optional[np.ndarray]:
+        st = self._get_cam_state(camera_id)
+        with self.lock:
+            return st.latest_raw_frame.copy() if st.latest_raw_frame is not None else None
+
+    def get_all_overlays(self) -> Dict[str, Dict[str, Any]]:
+        with self.lock:
+            return {cid: st.latest_overlay for cid, st in self._cam_states.items()}
+
+    def get_camera_metrics(self) -> Dict[str, Dict[str, Any]]:
+        with self.lock:
+            return {
+                cid: {
+                    "ai_fps": round(st.fps, 1),
+                    "frame_ms": round(st.frame_ms, 1),
+                    "total_people": st.total_people,
+                    "active_waiters": st.active_waiters,
+                    "idle_throttled": st.is_idle_throttled,
+                }
+                for cid, st in self._cam_states.items()
+            }
 
     def start(self) -> None:
         if self.thread is not None and self.thread.is_alive():
@@ -304,14 +486,38 @@ class InferenceWorker:
         self.thread = threading.Thread(target=self._run_loop, daemon=True, name="InferenceWorkerThread")
         self.thread.start()
 
+    def reset_camera_state(self, camera_id: str) -> None:
+        cid = str(camera_id or "default")
+        with self.lock:
+            st = self._cam_states.get(cid)
+            if st is not None:
+                st.total_people = 0
+                st.active_waiters = 0
+                st.person_track_ids.clear()
+                st.person_frames_since_seen.clear()
+                st.total_people_ema = 0.0
+                st.trails.clear()
+                st.prev_motion_tiny = None
+                st.last_vision_output = None
+                st.empty_frames_streak = 0
+                st.is_idle_throttled = False
+        self.vision.reset_camera(cid)
+        self.gesture_engine.reset_camera(cid)
+
     def reset_state(self) -> None:
         with self.lock:
-            self.total_people = 0
-            self.person_track_ids.clear()
-            self.person_frames_since_seen.clear()
-            self.total_people_ema = 0.0
-            self.trails.clear()
-        self.vision.normalizer.reset()
+            for st in self._cam_states.values():
+                st.total_people = 0
+                st.active_waiters = 0
+                st.person_track_ids.clear()
+                st.person_frames_since_seen.clear()
+                st.total_people_ema = 0.0
+                st.trails.clear()
+                st.prev_motion_tiny = None
+                st.last_vision_output = None
+                st.empty_frames_streak = 0
+                st.is_idle_throttled = False
+        self.vision.reset_all_trackers()
         self.gesture_engine.reset_all()
 
     def stop(self) -> None:
@@ -319,134 +525,205 @@ class InferenceWorker:
         if self.thread is not None and self.thread.is_alive():
             self.thread.join(timeout=2.0)
 
-    def _run_loop(self) -> None:
-        print("🚀 [InferenceWorker] Background GPU processing loop started.")
-        while self.running:
-            raw_frame, seq = self.camera.get_frame_with_seq()
-            if raw_frame is None or seq == self._last_frame_seq:
-                time.sleep(0.008)
-                continue
+    def _effective_camera_fps(self, cid: str, st: CameraRuntimeState) -> float:
+        if self.operation_mode == "single":
+            return 60.0
+        if cid == self.active_camera_id and self.focus_boost_enabled:
+            st.is_idle_throttled = False
+            return max(self.target_ai_fps, self.focus_fps)
+        if self.eco_idle_enabled and st.empty_frames_streak >= 10:
+            st.is_idle_throttled = True
+            return min(self.target_ai_fps, self.idle_fps)
+        st.is_idle_throttled = False
+        return self.target_ai_fps
 
-            self._last_frame_seq = seq
-            t_iter_start = time.monotonic()
-            now = t_iter_start
+    def _should_skip_motion(self, cid: str, raw_frame: np.ndarray, st: CameraRuntimeState, now: float) -> bool:
+        if not self.motion_gate_enabled or st.last_vision_output is None:
+            return False
+        if (now - st.last_gpu_infer_time) >= 1.2:
+            return False
+        if st.total_people > 0 or st.active_waiters > 0:
+            return False
 
-            frame = raw_frame.copy()
-            h, w = frame.shape[:2]
+        # Never skip if any table on this camera is non-free or debouncing
+        with self.state_manager.lock:
+            for t in self.state_manager.tables.values():
+                if str(t.get("camera_id") or "default") == cid:
+                    if t.get("status") != TableStatus.FREE or t.get("is_debouncing"):
+                        return False
 
-            # 1. Vision inference pass
-            table_tracks, _heads, extra_visuals = self.vision.process_frame(frame)
-            detections = extra_visuals.get("detections", [])
+        tiny = cv2.resize(cv2.cvtColor(raw_frame, cv2.COLOR_BGR2GRAY), (64, 36), interpolation=cv2.INTER_AREA)
+        if st.prev_motion_tiny is None:
+            st.prev_motion_tiny = tiny
+            return False
+        diff = float(np.mean(cv2.absdiff(tiny, st.prev_motion_tiny)))
+        if diff < self.motion_threshold:
+            st.skipped_motion_frames += 1
+            return True
+        st.prev_motion_tiny = tiny
+        return False
 
-            if settings_manager.get("privacy_blur", False) and detections:
-                _apply_privacy_blur(raw_frame, detections)
-                _apply_privacy_blur(frame, detections)
+    def _apply_vision_outputs(
+        self,
+        cid: str,
+        raw_frame: np.ndarray,
+        seq: int,
+        now: float,
+        vision_out: Tuple[Dict[str, List[int]], List[Any], Dict[str, Any]],
+        iter_ms_override: Optional[float] = None,
+    ) -> None:
+        st = self._get_cam_state(cid)
+        t_start = time.monotonic()
+        st.last_frame_seq = seq
+        st.last_infer_time = now
+        st.last_vision_output = vision_out
 
-            # Sticky person counting
-            current_person_ids = {d["clean_id"] for d in detections if not d.get("is_waiter")}
-            for tid in current_person_ids:
-                self.person_frames_since_seen.setdefault(tid, 0)
+        h, w = raw_frame.shape[:2]
+        table_tracks, _heads, extra_visuals = vision_out
+        detections = extra_visuals.get("detections", [])
 
-            new_frames_seen: Dict[int, int] = {}
-            for tid, missed in self.person_frames_since_seen.items():
-                new_frames_seen[tid] = 0 if tid in current_person_ids else missed + 1
+        if detections:
+            st.empty_frames_streak = 0
+        else:
+            st.empty_frames_streak += 1
 
-            self.person_track_ids = {
-                tid for tid, frames in new_frames_seen.items()
-                if tid in current_person_ids or frames <= self.person_grace_frames
-            }
-            self.person_frames_since_seen = {
-                tid: frames for tid, frames in new_frames_seen.items()
-                if (tid in self.person_track_ids or frames <= self.person_grace_frames) and frames < 100
-            }
+        if settings_manager.get("privacy_blur", False) and detections:
+            _apply_privacy_blur(raw_frame, detections)
 
-            raw_total = len(self.person_track_ids)
-            if self.total_people_ema == 0.0:
-                self.total_people_ema = float(raw_total)
-            else:
-                self.total_people_ema = 0.05 * float(raw_total) + 0.95 * self.total_people_ema
-            self.total_people = int(round(self.total_people_ema))
+        current_person_ids = {d["clean_id"] for d in detections if not d.get("is_waiter")}
+        for tid in current_person_ids:
+            st.person_frames_since_seen.setdefault(tid, 0)
 
-            track_boxes = {d["clean_id"]: d["box"] for d in detections}
-            track_feet = {d["clean_id"]: d["norm_feet"] for d in detections if d.get("norm_feet")}
-            track_kpts = {d["clean_id"]: d["keypoints"] for d in detections if d.get("keypoints") is not None}
-            waiter_track_ids = {d["clean_id"] for d in detections if d.get("is_waiter")}
-            table_waiter_tracks = extra_visuals.get("table_waiter_track_ids") or {}
+        new_frames_seen: Dict[int, int] = {}
+        for tid, missed in st.person_frames_since_seen.items():
+            new_frames_seen[tid] = 0 if tid in current_person_ids else missed + 1
 
-            # Trails
-            show_trails = bool(settings_manager.get("show_trails", True))
-            trail_length = float(settings_manager.get("trail_length_sec", 0.9))
-            trail_thickness = float(settings_manager.get("trail_thickness", 3.0))
-            if show_trails:
-                max_points = max(8, int(trail_length * 60))
-                for det in detections:
-                    cid = det["clean_id"]
-                    bx1, by1, bx2, by2 = det["box"]
-                    trail = self.trails.setdefault(cid, deque())
-                    trail.append(((bx1 + bx2) // 2, (by1 + by2) // 2, now))
-                    while trail and now - trail[0][2] > trail_length:
-                        trail.popleft()
-                    while len(trail) > max_points:
-                        trail.popleft()
-                for cid in list(self.trails.keys()):
-                    trail = self.trails[cid]
-                    while trail and now - trail[0][2] > trail_length:
-                        trail.popleft()
-                    if not trail:
-                        del self.trails[cid]
-            else:
-                self.trails.clear()
+        st.person_track_ids = {
+            tid for tid, frames in new_frames_seen.items()
+            if tid in current_person_ids or frames <= self.person_grace_frames
+        }
+        st.person_frames_since_seen = {
+            tid: frames for tid, frames in new_frames_seen.items()
+            if (tid in st.person_track_ids or frames <= self.person_grace_frames) and frames < 100
+        }
 
-            # 2. Table State Machine updates
-            with self.vision.lock:
-                tables_snapshot = list(self.vision.tables)
+        raw_total = len(st.person_track_ids)
+        if st.total_people_ema == 0.0:
+            st.total_people_ema = float(raw_total)
+        else:
+            st.total_people_ema = 0.05 * float(raw_total) + 0.95 * st.total_people_ema
+        st.total_people = int(round(st.total_people_ema))
 
-            table_states: Dict[str, Dict[str, Any]] = {}
-            for table in tables_snapshot:
-                tid = table["id"]
-                self.state_manager.init_table(tid, table["name"], table.get("color", "#06b6d4"))
-                attending_waiter_ids = set(table_waiter_tracks.get(tid, [])) if table_waiter_tracks else waiter_track_ids
-                t_updated, _ = self.state_manager.update(
-                    table_id=tid,
-                    current_track_ids=table_tracks.get(tid, []),
-                    track_boxes=track_boxes,
-                    track_feet=track_feet,
-                    waiter_track_ids=waiter_track_ids,
-                    attending_waiter_track_ids=attending_waiter_ids,
-                    track_keypoints=track_kpts,
-                    now=now,
-                )
-                table_states[tid] = t_updated
+        track_boxes = {d["clean_id"]: d["box"] for d in detections}
+        track_feet = {d["clean_id"]: d["norm_feet"] for d in detections if d.get("norm_feet")}
+        track_kpts = {d["clean_id"]: d["keypoints"] for d in detections if d.get("keypoints") is not None}
+        waiter_track_ids = {d["clean_id"] for d in detections if d.get("is_waiter")}
+        st.active_waiters = len(waiter_track_ids)
+        table_waiter_tracks = extra_visuals.get("table_waiter_track_ids") or {}
 
-            # 3. Gesture Detection for seated patrons
+        show_trails = bool(settings_manager.get("show_trails", True))
+        trail_length = float(settings_manager.get("trail_length_sec", 0.9))
+        trail_thickness = float(settings_manager.get("trail_thickness", 3.0))
+        if show_trails:
+            max_points = max(8, int(trail_length * 60))
             for det in detections:
-                cid = det["clean_id"]
-                tid = det["table_id"]
-                is_seated = (
-                    tid is not None
-                    and table_states.get(tid, {}).get("status") == TableStatus.OCCUPIED
-                    and not det.get("is_waiter")
-                )
-                _, is_trig, reason = self.gesture_engine.evaluate_person(
-                    track_id=cid,
-                    box=det["box"],
-                    keypoints=det["keypoints"],
-                    is_seated_at_table=is_seated,
-                    now=now,
-                    surface_polygon=next((tbl.get("surface_polygon") for tbl in tables_snapshot if tbl["id"] == tid), None) if tid else None,
-                    frame_shape=raw_frame.shape,
-                )
-                if is_trig and tid:
-                    t_info = table_states.get(tid)
-                    if t_info and not t_info.get("call_server_alert"):
-                        self.state_manager.trigger_call_server(tid, reason=reason, now=now)
-                        t_info["call_server_alert"] = True
+                d_cid = det["clean_id"]
+                bx1, by1, bx2, by2 = det["box"]
+                trail = st.trails.setdefault(d_cid, deque())
+                trail.append(((bx1 + bx2) // 2, (by1 + by2) // 2, now))
+                while trail and now - trail[0][2] > trail_length:
+                    trail.popleft()
+                while len(trail) > max_points:
+                    trail.popleft()
+            for d_cid in list(st.trails.keys()):
+                trail = st.trails[d_cid]
+                while trail and now - trail[0][2] > trail_length:
+                    trail.popleft()
+                if not trail:
+                    del st.trails[d_cid]
+        else:
+            st.trails.clear()
 
-            # Encode raw clean JPEG before drawing overlays
-            ret_raw, buf_raw = cv2.imencode(".jpg", raw_frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
-            raw_jpeg_bytes = buf_raw.tobytes() if ret_raw else None
+        with self.vision.lock:
+            tables_snapshot = [t for t in self.vision.tables if str(t.get("camera_id") or "default") == cid]
 
-            # 4. Render Table overlays
+        table_states: Dict[str, Dict[str, Any]] = {}
+        for table in tables_snapshot:
+            tid = table["id"]
+            self.state_manager.init_table(
+                tid,
+                table["name"],
+                table.get("color", "#06b6d4"),
+                camera_id=cid,
+                station=table.get("station", "Main Hall"),
+                capacity=int(table.get("capacity") or 4),
+            )
+            attending_waiter_ids = set(table_waiter_tracks.get(tid, [])) if table_waiter_tracks else waiter_track_ids
+            t_updated, _ = self.state_manager.update(
+                table_id=tid,
+                current_track_ids=table_tracks.get(tid, []),
+                track_boxes=track_boxes,
+                track_feet=track_feet,
+                waiter_track_ids=waiter_track_ids,
+                attending_waiter_track_ids=attending_waiter_ids,
+                track_keypoints=track_kpts,
+                now=now,
+            )
+            table_states[tid] = t_updated
+
+        for det in detections:
+            d_cid = det["clean_id"]
+            tid = det["table_id"]
+            is_seated = (
+                tid is not None
+                and table_states.get(tid, {}).get("status") == TableStatus.OCCUPIED
+                and not det.get("is_waiter")
+            )
+            _, is_trig, reason = self.gesture_engine.evaluate_person(
+                track_id=d_cid,
+                box=det["box"],
+                keypoints=det["keypoints"],
+                is_seated_at_table=is_seated,
+                now=now,
+                surface_polygon=next((tbl.get("surface_polygon") for tbl in tables_snapshot if tbl["id"] == tid), None) if tid else None,
+                frame_shape=raw_frame.shape,
+                camera_id=cid,
+            )
+            if is_trig and tid:
+                t_info = table_states.get(tid)
+                if t_info and not t_info.get("call_server_alert"):
+                    self.state_manager.trigger_call_server(tid, reason=reason, now=now)
+                    t_info["call_server_alert"] = True
+
+        is_focused = cid == self.active_camera_id
+        q_val = self.jpeg_quality
+        raw_jpeg_bytes = None
+        if is_focused or self.operation_mode == "single" or st.latest_raw_jpeg is None:
+            ret_raw, buf_raw = cv2.imencode(".jpg", raw_frame, [cv2.IMWRITE_JPEG_QUALITY, q_val])
+            if ret_raw:
+                raw_jpeg_bytes = buf_raw.tobytes()
+
+        thumb_bytes = None
+        thumb_interval = 1.0 / max(0.5, self.matrix_fps)
+        if st.latest_thumb_jpeg is None or (now - st.latest_thumb_ts) >= thumb_interval:
+            st.latest_thumb_ts = now
+            if w > 640:
+                th_h = max(2, int(round(h * (640.0 / w))))
+                thumb = cv2.resize(raw_frame, (640, th_h), interpolation=cv2.INTER_AREA)
+                ret_th, buf_th = cv2.imencode(".jpg", thumb, [cv2.IMWRITE_JPEG_QUALITY, max(55, min(85, q_val - 8))])
+                if ret_th:
+                    thumb_bytes = buf_th.tobytes()
+            else:
+                thumb_bytes = raw_jpeg_bytes
+
+        # Annotated OpenCV stream ONLY rendered when an annotated watcher is connected
+        with self.lock:
+            need_annotated = self._annotated_watchers.get(cid, 0) > 0
+
+        annotated_bytes = None
+        annotated_frame = None
+        if need_annotated:
+            frame = raw_frame.copy()
             for table in tables_snapshot:
                 tid = table["id"]
                 t_state = table_states.get(tid, {})
@@ -496,7 +773,6 @@ class InferenceWorker:
                             waiter_visited=t_state.get("waiter_visited", False),
                         )
 
-            # 5. Render Bounding boxes & Keypoints
             if self.show_boxes:
                 if extra_visuals.get("masks"):
                     mask_overlay = frame.copy()
@@ -510,13 +786,13 @@ class InferenceWorker:
                     cv2.circle(frame, (kx, ky), 3, (56, 189, 248), -1, cv2.LINE_AA)
 
                 for det in detections:
-                    cid = det["clean_id"]
+                    d_cid = det["clean_id"]
                     x1, y1, x2, y2 = det["box"]
                     is_waiter = det.get("is_waiter", False)
 
                     if is_waiter:
                         col_accent = BOX_WAITER_BGR
-                        id_txt = f"WAITER W{cid:02d}"
+                        id_txt = f"WAITER W{d_cid:02d}"
                         tag_bg = (24, 18, 8)
                     else:
                         t_state = table_states.get(det.get("table_id") or "", {})
@@ -532,7 +808,7 @@ class InferenceWorker:
                             col_accent = SEMANTIC_BGR["vacant"]
                         else:
                             col_accent = BOX_GUEST_BGR
-                        id_txt = f"P{cid:02d}"
+                        id_txt = f"P{d_cid:02d}"
                         tag_bg = (12, 15, 24)
 
                     draw_corner_bbox(frame, x1, y1, x2, y2, color=col_accent, thickness=2)
@@ -542,11 +818,10 @@ class InferenceWorker:
                     cv2.rectangle(frame, (bx, by - th - 5), (bx + tw + 6, by + 2), col_accent, 1, cv2.LINE_AA)
                     cv2.putText(frame, id_txt, (bx + 3, by - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.32, (255, 255, 255), 1, cv2.LINE_AA)
 
-            # 5b. Trails
             if show_trails:
                 trail_layer = None
                 for det in detections:
-                    trail = self.trails.get(det["clean_id"])
+                    trail = st.trails.get(det["clean_id"])
                     if not trail or len(trail) < 2 or not _trail_is_moving(trail, now):
                         continue
                     if trail_layer is None:
@@ -563,47 +838,143 @@ class InferenceWorker:
                 if trail_layer is not None:
                     cv2.add(frame, trail_layer, dst=frame)
 
-            # 6. Structured overlay telemetry for Phase 2 frontend
-            overlay_payload = {
-                "detections": [
-                    {
-                        "id": d["clean_id"],
-                        "box": list(d["norm_box"]),
-                        "is_waiter": bool(d.get("is_waiter")),
-                        "table_id": d.get("table_id"),
-                    }
-                    for d in detections
-                ],
-                "table_polygons": [
-                    {
-                        "id": tbl["id"],
-                        "name": tbl["name"],
-                        "color": tbl.get("color", "#06b6d4"),
-                        "station": tbl.get("station", "Main Hall"),
-                        "capacity": tbl.get("capacity", 4),
-                        "surface_polygon": tbl.get("surface_polygon") or tbl.get("detection_polygon") or [],
-                        "detection_polygon": tbl.get("detection_polygon") or [],
-                        "waiter_polygon": tbl.get("waiter_polygon") or [],
-                    }
-                    for tbl in tables_snapshot
-                ],
-            }
-
-            # 7. Encode and cache frames
-            ret, buffer = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            ret, buffer = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, q_val])
             if ret:
-                with self.lock:
-                    self.latest_jpeg = buffer.tobytes()
-                    if raw_jpeg_bytes is not None:
-                        self.latest_raw_jpeg = raw_jpeg_bytes
-                    self.latest_raw_frame = raw_frame
-                    self.latest_annotated_frame = frame
-                    self.latest_timestamp = now
-                    self.latest_overlay = overlay_payload
+                annotated_bytes = buffer.tobytes()
+                annotated_frame = frame
 
-            iter_ms = (time.monotonic() - t_iter_start) * 1000.0
-            self.frame_times.append(iter_ms)
-            self.frame_ms = sum(self.frame_times) / len(self.frame_times)
-            self.fps = 1000.0 / self.frame_ms if self.frame_ms > 0 else 0.0
+        overlay_payload = {
+            "camera_id": cid,
+            "detections": [
+                {
+                    "id": d["clean_id"],
+                    "box": list(d["norm_box"]),
+                    "is_waiter": bool(d.get("is_waiter")),
+                    "table_id": d.get("table_id"),
+                }
+                for d in detections
+            ],
+            "table_polygons": [
+                {
+                    "id": tbl["id"],
+                    "name": tbl["name"],
+                    "color": tbl.get("color", "#06b6d4"),
+                    "camera_id": tbl.get("camera_id", "default"),
+                    "station": tbl.get("station", "Main Hall"),
+                    "capacity": tbl.get("capacity", 4),
+                    "surface_polygon": tbl.get("surface_polygon") or tbl.get("detection_polygon") or [],
+                    "detection_polygon": tbl.get("detection_polygon") or [],
+                    "waiter_polygon": tbl.get("waiter_polygon") or [],
+                }
+                for tbl in tables_snapshot
+            ],
+        }
 
-            time.sleep(0.002)
+        with self.lock:
+            if annotated_bytes is not None:
+                st.latest_jpeg = annotated_bytes
+                st.latest_annotated_frame = annotated_frame
+            elif raw_jpeg_bytes is not None:
+                st.latest_jpeg = raw_jpeg_bytes
+            if raw_jpeg_bytes is not None:
+                st.latest_raw_jpeg = raw_jpeg_bytes
+            if thumb_bytes is not None:
+                st.latest_thumb_jpeg = thumb_bytes
+            st.latest_raw_frame = raw_frame
+            st.latest_timestamp = now
+            st.latest_overlay = overlay_payload
+
+        iter_ms = iter_ms_override if iter_ms_override is not None else ((time.monotonic() - t_start) * 1000.0)
+        st.frame_times.append(iter_ms)
+        st.frame_ms = sum(st.frame_times) / len(st.frame_times)
+        st.fps = 1000.0 / st.frame_ms if st.frame_ms > 0 else 0.0
+
+        self.frame_times.append(iter_ms)
+        self.frame_ms = sum(self.frame_times) / len(self.frame_times)
+        self.fps = 1000.0 / self.frame_ms if self.frame_ms > 0 else 0.0
+
+    def _run_loop(self) -> None:
+        print("🚀 [InferenceWorker] Dual-mode GTX 1660 Ti GPU processing loop started.")
+        while self.running:
+            mode = self.operation_mode
+            active_cid = self.active_camera_id
+
+            if mode != self._last_loop_mode:
+                if mode == "single":
+                    self.last_batch_size = 1
+                    try:
+                        import torch
+                        if torch.cuda.is_available():
+                            torch.cuda.empty_cache()
+                    except Exception:
+                        pass
+                self._last_loop_mode = mode
+
+            if mode == "single":
+                st = self._get_cam_state(active_cid)
+                cap_fps = 24.0 if self.target_ai_fps >= 10.0 else max(self.focus_fps, 15.0)
+                if (time.monotonic() - st.last_infer_time) < (1.0 / max(1.0, cap_fps)):
+                    time.sleep(0.005)
+                    continue
+                raw_frame, seq = self.camera.get_frame_with_seq(active_cid)
+                if raw_frame is None or seq == st.last_frame_seq:
+                    time.sleep(0.006)
+                    continue
+                t0 = time.monotonic()
+                vision_out = self.vision.process_frame(raw_frame, camera_id=active_cid)
+                st.last_gpu_infer_time = time.monotonic()
+                dt_ms = (st.last_gpu_infer_time - t0) * 1000.0
+                self.last_batch_ms = dt_ms
+                self.last_batch_size = 1
+                self._apply_vision_outputs(active_cid, raw_frame, seq, t0, vision_out, iter_ms_override=dt_ms)
+                time.sleep(0.001)
+                continue
+
+            # Multi-Camera Dynamic Micro-Batched Loop
+            cam_ids = self.camera.get_camera_ids(enabled_only=True) or [active_cid]
+            due_candidates: List[Tuple[int, float, str, np.ndarray, int]] = []
+            now = time.monotonic()
+
+            for cid in cam_ids:
+                st = self._get_cam_state(cid)
+                eff_fps = self._effective_camera_fps(cid, st)
+                min_interval = 1.0 / max(0.5, eff_fps)
+                elapsed = now - st.last_infer_time
+                if elapsed < min_interval:
+                    continue
+
+                raw_frame, seq = self.camera.get_frame_with_seq(cid)
+                if raw_frame is None or seq == st.last_frame_seq:
+                    continue
+
+                if self._should_skip_motion(cid, raw_frame, st, now) and st.last_vision_output is not None:
+                    self._apply_vision_outputs(cid, raw_frame, seq, now, st.last_vision_output, iter_ms_override=2.0)
+                    continue
+
+                priority = 0 if cid == active_cid else 1
+                due_candidates.append((priority, -elapsed, cid, raw_frame, seq))
+
+            if not due_candidates:
+                time.sleep(0.005)
+                continue
+
+            due_candidates.sort(key=lambda item: (item[0], item[1]))
+            selected = due_candidates[: self.max_batch_size]
+            batch_items = [(cid, frm) for _p, _e, cid, frm, _seq in selected]
+
+            t0 = time.monotonic()
+            batch_results = self.vision.process_batch(batch_items)
+            batch_end = time.monotonic()
+            batch_ms = (batch_end - t0) * 1000.0
+            per_cam_ms = batch_ms / max(1, len(selected))
+
+            self.last_batch_ms = batch_ms
+            self.last_batch_size = len(selected)
+
+            for _p, _e, cid, frm, seq in selected:
+                st = self._get_cam_state(cid)
+                st.last_gpu_infer_time = batch_end
+                vision_out = batch_results[cid]
+                self._apply_vision_outputs(cid, frm, seq, t0, vision_out, iter_ms_override=per_cam_ms)
+
+            time.sleep(0.001)

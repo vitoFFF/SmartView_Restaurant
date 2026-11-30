@@ -19,12 +19,12 @@ from backend.vision.gesture import extract_table_crop, image_to_base64
 
 
 class N8nListener:
-    """Subscribes to EventBus domain events and dispatches n8n webhooks asynchronously."""
+    '''Subscribes to EventBus domain events and dispatches n8n webhooks asynchronously.'''
 
     def __init__(
         self,
         default_webhook_url: Optional[str] = None,
-        frame_provider: Optional[Callable[[], Optional[np.ndarray]]] = None,
+        frame_provider: Optional[Callable[[Optional[str]], Optional[np.ndarray]]] = None,
         tables_provider: Optional[Callable[[], List[Dict[str, Any]]]] = None,
     ) -> None:
         self.webhook_url = default_webhook_url or settings_manager.get(
@@ -39,7 +39,7 @@ class N8nListener:
 
     def attach_providers(
         self,
-        frame_provider: Callable[[], Optional[np.ndarray]],
+        frame_provider: Callable[[Optional[str]], Optional[np.ndarray]],
         tables_provider: Callable[[], List[Dict[str, Any]]],
     ) -> None:
         self._frame_provider = frame_provider
@@ -50,26 +50,38 @@ class N8nListener:
         bus.subscribe(TableNeedsCleaning, self._on_table_needs_cleaning)
         bus.subscribe(GuestSummonedWaiter, self._on_guest_summoned)
 
-    def _capture_snapshots(self, table_id: str) -> Tuple[str, str]:
+    def _find_table(self, table_id: str) -> Optional[Dict[str, Any]]:
+        if self._tables_provider is None:
+            return None
+        tables = self._tables_provider()
+        return next((t for t in tables if t.get("id") == table_id), None)
+
+    def _get_frame_for_camera(self, camera_id: Optional[str]) -> Optional[np.ndarray]:
         if self._frame_provider is None:
-            return "", ""
-        raw_frame = self._frame_provider()
+            return None
+        try:
+            return self._frame_provider(camera_id)
+        except TypeError:
+            return self._frame_provider()  # type: ignore[call-arg]
+
+    def _capture_snapshots(self, table_id: str) -> Tuple[str, str, str, str]:
+        tbl = self._find_table(table_id)
+        camera_id = str((tbl or {}).get("camera_id") or "default")
+        station = str((tbl or {}).get("station") or "Main Hall")
+        raw_frame = self._get_frame_for_camera(camera_id)
         if raw_frame is None:
-            return "", ""
+            return "", "", camera_id, station
         full_b64 = image_to_base64(raw_frame, quality=80)
         crop_b64 = ""
-        if self._tables_provider is not None:
-            tables = self._tables_provider()
-            tbl = next((t for t in tables if t.get("id") == table_id), None)
-            if tbl:
-                poly = tbl.get("detection_polygon") or tbl.get("surface_polygon") or []
-                if len(poly) >= 3:
-                    crop, _ = extract_table_crop(raw_frame, poly, padding=0.15)
-                    crop_b64 = image_to_base64(crop, quality=85)
-        return full_b64, crop_b64
+        if tbl:
+            poly = tbl.get("detection_polygon") or tbl.get("surface_polygon") or []
+            if len(poly) >= 3:
+                crop, _ = extract_table_crop(raw_frame, poly, padding=0.15)
+                crop_b64 = image_to_base64(crop, quality=85)
+        return full_b64, crop_b64, camera_id, station
 
     def _on_table_overdue(self, event: TableOverdue) -> None:
-        full_b64, crop_b64 = self._capture_snapshots(event.table_id)
+        full_b64, crop_b64, cid, station = self._capture_snapshots(event.table_id)
         self.dispatch_alert_async(
             event="OVERDUE_ALERT",
             table_id=event.table_id,
@@ -79,9 +91,12 @@ class N8nListener:
             people_count=event.people_count,
             full_image_base64=full_b64,
             crop_image_base64=crop_b64,
+            camera_id=cid,
+            station=station,
         )
 
     def _on_table_needs_cleaning(self, event: TableNeedsCleaning) -> None:
+        tbl = self._find_table(event.table_id) or {}
         self.dispatch_alert_async(
             event="NEEDS_CLEANING",
             table_id=event.table_id,
@@ -89,10 +104,12 @@ class N8nListener:
             message=f"🧹 {event.table_name}: Guests vacated. Table needs busboy reset.",
             elapsed_seconds=0,
             people_count=0,
+            camera_id=str(tbl.get("camera_id") or "default"),
+            station=str(tbl.get("station") or "Main Hall"),
         )
 
     def _on_guest_summoned(self, event: GuestSummonedWaiter) -> None:
-        full_b64, crop_b64 = self._capture_snapshots(event.table_id)
+        full_b64, crop_b64, cid, station = self._capture_snapshots(event.table_id)
         self.dispatch_alert_async(
             event="CALL_SERVER",
             table_id=event.table_id,
@@ -102,6 +119,8 @@ class N8nListener:
             people_count=event.people_count,
             full_image_base64=full_b64,
             crop_image_base64=crop_b64,
+            camera_id=cid,
+            station=station,
         )
 
     def update_webhook_url(self, url: str) -> None:
@@ -119,6 +138,8 @@ class N8nListener:
         full_image_base64: Optional[str] = None,
         crop_image_base64: Optional[str] = None,
         force: bool = False,
+        camera_id: str = "default",
+        station: str = "Main Hall",
     ) -> bool:
         now = time.time()
         cooldown_key = f"{table_id}_{event}"
@@ -135,6 +156,8 @@ class N8nListener:
             "event": event,
             "table_id": table_id,
             "table_name": table_name,
+            "camera_id": camera_id,
+            "station": station,
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
             "message": message,
             "elapsed_seconds": int(elapsed_seconds),
@@ -159,6 +182,8 @@ class N8nListener:
             "event": "TEST_PROBE",
             "table_id": "TEST_T1",
             "table_name": "Test Table (Probing)",
+            "camera_id": "default",
+            "station": "Main Hall",
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
             "message": "🧪 Smart View: Webhook connection verified successfully!",
             "elapsed_seconds": 0,

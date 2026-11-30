@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import time
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import cv2
@@ -12,6 +11,8 @@ from pydantic import BaseModel
 
 from backend.api.deps import AppContainer, get_container, get_ws_container
 from backend.config import VIDEOS_DIR, settings_manager
+from backend.core.gpu_monitor import get_gpu_telemetry
+from backend.storage.cameras_repo import cameras_repo
 from backend.vision.engine import get_available_models
 
 router = APIRouter(tags=["stream"])
@@ -32,6 +33,7 @@ class ToggleHudRequest(BaseModel):
 class VideoSourceRequest(BaseModel):
     video_name: str
     stream_url: Optional[str] = None
+    camera_id: Optional[str] = None
 
 
 @router.get("/")
@@ -88,15 +90,21 @@ def list_videos():
 
 
 @router.get("/api/video_source")
-def get_current_video_source(c: AppContainer = Depends(get_container)):
+def get_current_video_source(camera_id: Optional[str] = Query(None), c: AppContainer = Depends(get_container)):
+    cid = camera_id or c.camera.active_name
+    health = c.camera.get_all_health().get(cid, {})
     return {
-        "current_video": c.camera.source_id,
+        "camera_id": cid,
+        "current_video": health.get("source_id") or c.camera.source_id,
         "android_camera_url": settings_manager.get("android_camera_url", "https://192.168.100.45:4444"),
     }
 
 
 @router.post("/api/video_source")
 def switch_video_source(req: VideoSourceRequest, c: AppContainer = Depends(get_container)):
+    target_cid = req.camera_id or c.camera.active_name
+    repo = c.cameras_repo or cameras_repo
+
     if req.video_name == "android_ip_cam" or "://" in req.video_name:
         raw_url = (
             req.stream_url
@@ -106,8 +114,13 @@ def switch_video_source(req: VideoSourceRequest, c: AppContainer = Depends(get_c
             raw_url = f"https://{raw_url}"
         settings_manager.update({"android_camera_url": raw_url})
         try:
-            c.camera.set_source(raw_url, source_id="android_ip_cam")
-            return {"status": "ok", "current_video": "android_ip_cam", "stream_url": raw_url}
+            c.camera.set_source(raw_url, name=target_cid, source_id="android_ip_cam")
+            c.worker.reset_camera_state(target_cid)
+            cam_entry = repo.get(target_cid)
+            if cam_entry:
+                cam_entry["source"] = raw_url
+                repo.upsert(cam_entry)
+            return {"status": "ok", "camera_id": target_cid, "current_video": "android_ip_cam", "stream_url": raw_url}
         except Exception as e:
             return {"status": "error", "message": str(e)}
 
@@ -115,8 +128,13 @@ def switch_video_source(req: VideoSourceRequest, c: AppContainer = Depends(get_c
     if not video_path.is_file():
         return {"status": "error", "message": f"Video file not found: {req.video_name}"}
     try:
-        c.camera.set_source(video_path, source_id=req.video_name)
-        return {"status": "ok", "current_video": req.video_name}
+        c.camera.set_source(video_path, name=target_cid, source_id=req.video_name)
+        c.worker.reset_camera_state(target_cid)
+        cam_entry = repo.get(target_cid)
+        if cam_entry:
+            cam_entry["source"] = req.video_name
+            repo.upsert(cam_entry)
+        return {"status": "ok", "camera_id": target_cid, "current_video": req.video_name}
     except Exception as e:
         return {"status": "error", "message": str(e)}
 
@@ -134,35 +152,53 @@ def toggle_hud(req: ToggleHudRequest, c: AppContainer = Depends(get_container)):
 
 
 @router.get("/api/snapshot")
-def get_snapshot(c: AppContainer = Depends(get_container)):
-    with c.worker.lock:
-        frame = c.worker.latest_raw_frame
+def get_snapshot(
+    camera_id: Optional[str] = Query(None),
+    thumb: int = Query(0),
+    c: AppContainer = Depends(get_container),
+):
+    cid = camera_id or c.camera.active_name
+    if thumb:
+        thumb_bytes = c.worker.get_thumbnail_jpeg(cid)
+        if thumb_bytes is not None:
+            return Response(content=thumb_bytes, media_type="image/jpeg")
+
+    frame = c.worker.get_latest_raw_frame(cid)
     if frame is None:
-        frame = c.camera.get_frame()
+        frame = c.camera.get_frame(cid)
+    if frame is None:
+        frame = c.camera.grab_one_frame(cid)
     if frame is None:
         return Response(status_code=503)
-    _, buf = cv2.imencode(".jpg", frame)
+    _, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 82])
     return Response(content=buf.tobytes(), media_type="image/jpeg")
 
 
-def _generate_frames(c: AppContainer, raw: bool = False):
+def _generate_frames(c: AppContainer, camera_id: Optional[str] = None, raw: bool = False):
+    cid = camera_id or c.camera.active_name
     last_timestamp = 0.0
-    while True:
-        with c.worker.lock:
-            jpeg = c.worker.latest_raw_jpeg if raw else c.worker.latest_jpeg
-            ts = c.worker.latest_timestamp
-
-        if jpeg is not None and ts != last_timestamp:
-            last_timestamp = ts
-            yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpeg + b"\r\n"
-
-        time.sleep(0.025)
+    if not raw:
+        c.worker.add_annotated_watcher(cid)
+    try:
+        while True:
+            jpeg, ts = c.worker.get_stream_snapshot(cid, raw=raw)
+            if jpeg is not None and ts != last_timestamp:
+                last_timestamp = ts
+                yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpeg + b"\r\n"
+            time.sleep(0.025)
+    finally:
+        if not raw:
+            c.worker.remove_annotated_watcher(cid)
 
 
 @router.get("/video_feed")
-def video_feed(raw: int = Query(0), c: AppContainer = Depends(get_container)):
+def video_feed(
+    raw: int = Query(0),
+    camera_id: Optional[str] = Query(None),
+    c: AppContainer = Depends(get_container),
+):
     return StreamingResponse(
-        _generate_frames(c, raw=bool(raw)),
+        _generate_frames(c, camera_id=camera_id, raw=bool(raw)),
         media_type="multipart/x-mixed-replace; boundary=frame",
     )
 
@@ -193,6 +229,7 @@ async def websocket_endpoint(ws: WebSocket):
                     {
                         "id": next_tbl["id"],
                         "name": next_tbl["name"],
+                        "camera_id": next_tbl.get("camera_id", "default"),
                         "elapsed_seconds": next_tbl["elapsed_seconds"],
                     }
                     if next_tbl
@@ -202,10 +239,28 @@ async def websocket_endpoint(ws: WebSocket):
                 events = list(c.state_manager.events_queue)
                 c.state_manager.events_queue.clear()
 
-            with c.worker.lock:
-                overlay = c.worker.latest_overlay
+            active_cid = c.camera.active_name
+            all_overlays = c.worker.get_all_overlays()
+            overlay = all_overlays.get(active_cid) or c.worker.latest_overlay
+
+            cam_health = c.camera.get_all_health()
+            cam_metrics = c.worker.get_camera_metrics()
+            for cid, h in cam_health.items():
+                m = cam_metrics.get(cid, {})
+                h["ai_fps"] = m.get("ai_fps", 0.0)
+                h["frame_ms"] = m.get("frame_ms", 0.0)
+                h["total_people"] = m.get("total_people", 0)
+                h["active_waiters"] = m.get("active_waiters", 0)
+                h["idle_throttled"] = m.get("idle_throttled", False)
+
+            gpu_telem = get_gpu_telemetry()
+            gpu_telem["batch_ms"] = round(c.worker.last_batch_ms, 1)
+            gpu_telem["batch_size"] = c.worker.last_batch_size
+            gpu_telem["precision"] = c.vision.effective_precision_label()
 
             payload = {
+                "operation_mode": c.worker.operation_mode,
+                "active_camera_id": active_cid,
                 "tables": data,
                 "next_free_table": next_tbl_data,
                 "active_model": c.vision.current_model_name,
@@ -215,7 +270,10 @@ async def websocket_endpoint(ws: WebSocket):
                 "frame_ms": round(c.worker.frame_ms, 1),
                 "total_people": c.worker.total_people,
                 "device": c.vision.device_name,
+                "gpu": gpu_telem,
                 "overlay": overlay,
+                "overlays_by_camera": all_overlays,
+                "cameras_health": cam_health,
             }
             await ws.send_json(payload)
             await asyncio.sleep(0.25)

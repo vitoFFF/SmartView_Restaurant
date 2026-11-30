@@ -1,0 +1,58 @@
+[
+  {
+    "id": "default",
+    "name": "Main Hall",
+    "station": "Main Hall",
+    "source": "test_video.mp4",
+    "enabled": true,
+    "loop": true
+  },
+  {
+    "id": "cam_2",
+    "name": "Camera 2 (test_video_0)",
+    "station": "Main Hall",
+    "source": "test_video.mp4",
+    "enabled": true,
+    "loop": true
+  },
+  {
+    "id": "cam_3",
+    "name": "Camera 3 (test_video_1)",
+    "station": "Terrace",
+    "source": "test_video_1.mp4",
+    "enabled": true,
+    "loop": true
+  },
+  {
+    "id": "cam_4",
+    "name": "Camera 4 (test_video_2)",
+    "station": "VIP",
+    "source": "test_video_2.mp4",
+    "enabled": true,
+    "loop": true
+  },
+  {
+    "id": "cam_5",
+    "name": "Camera 5 (test_video_3)",
+    "station": "Bar",
+    "source": "test_video_3.mp4",
+    "enabled": true,
+    "loop": true
+  },
+  {
+    "id": "cam_6",
+    "name": "Camera 6 (test_video_4)",
+    "station": "Terrace",
+    "source": "test_video_4.mp4",
+    "enabled": true,
+    "loop": true
+  },
+  {
+    "id": "cam_7",
+    "name": "Camera 7 (test_video_5)",
+    "station": "Lounge",
+    "source": "test_video_5.mp4",
+    "enabled": true,
+    "loop": true
+  }
+]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import threading
 import time
 from collections import deque
 from typing import Dict, List, Optional, Tuple
@@ -10,23 +11,24 @@ import numpy as np
 
 
 class CallServerGestureEngine:
-    """
-    Hybrid Gesture Engine for Overhead Call-Server Gesture Detection:
+    '''
+    Hybrid Gesture Engine for Overhead Call-Server Gesture Detection (camera-isolated):
     - Pose mode: confident wrist above elbow and shoulder/ear.
     - BBox mode: upper edge rises at least 15% above a fixed seated baseline.
     - Auto selects pose when present and uses BBox for detection-only models.
     - Default sustained hold duration is 2.2 seconds.
-    """
+    '''
 
     VALID_MODES = {"auto", "pose_only", "bbox_only", "disabled"}
 
     def __init__(self, gesture_hold_sec: float = 2.2, gesture_detection_mode: str = "auto") -> None:
+        self._lock = threading.RLock()
         self.gesture_hold_sec = float(gesture_hold_sec)
         self.gesture_detection_mode = self._normalize_mode(gesture_detection_mode)
-        self.bbox_history: Dict[int, deque] = {}
-        self.bbox_baselines: Dict[int, Tuple[float, float, float, float]] = {}
-        self.gesture_start_times: Dict[int, float] = {}
-        self.gesture_last_seen: Dict[int, float] = {}
+        self.bbox_history: Dict[Tuple[str, int], deque] = {}
+        self.bbox_baselines: Dict[Tuple[str, int], Tuple[float, float, float, float]] = {}
+        self.gesture_start_times: Dict[Tuple[str, int], float] = {}
+        self.gesture_last_seen: Dict[Tuple[str, int], float] = {}
 
     @classmethod
     def _normalize_mode(cls, mode: str) -> str:
@@ -38,18 +40,17 @@ class CallServerGestureEngine:
         gesture_hold_sec: Optional[float] = None,
         gesture_detection_mode: Optional[str] = None,
     ) -> None:
-        if gesture_hold_sec is not None:
-            self.gesture_hold_sec = float(gesture_hold_sec)
-        if gesture_detection_mode is not None:
-            next_mode = self._normalize_mode(gesture_detection_mode)
-            if next_mode != self.gesture_detection_mode:
-                self.gesture_detection_mode = next_mode
-                for track_id in set(self.bbox_history) | set(self.gesture_start_times) | set(self.gesture_last_seen):
-                    self.reset_track(track_id)
+        with self._lock:
+            if gesture_hold_sec is not None:
+                self.gesture_hold_sec = float(gesture_hold_sec)
+            if gesture_detection_mode is not None:
+                next_mode = self._normalize_mode(gesture_detection_mode)
+                if next_mode != self.gesture_detection_mode:
+                    self.gesture_detection_mode = next_mode
+                    self.reset_all()
 
     @staticmethod
     def _evaluate_pose(keypoints: Optional[np.ndarray], box_h: int) -> Tuple[bool, str]:
-        """COCO pose branch: confident wrist above its elbow and shoulder/ear."""
         if keypoints is None or len(keypoints) < 11:
             return False, ""
         lwrist, rwrist = keypoints[9], keypoints[10]
@@ -84,19 +85,18 @@ class CallServerGestureEngine:
 
     def _evaluate_bbox(
         self,
-        track_id: int,
+        key: Tuple[str, int],
         box: Tuple[int, int, int, int],
         surface_polygon: Optional[List[List[float]]],
         frame_shape: Optional[Tuple[int, ...]],
     ) -> Tuple[bool, str]:
-        """Dynamic upper-box expansion branch with calibrated tabletop reach suppression."""
         x1, y1, x2, y2 = box
         box_h = max(1, y2 - y1)
-        history = self.bbox_history.setdefault(track_id, deque(maxlen=30))
+        history = self.bbox_history.setdefault(key, deque(maxlen=30))
         samples = list(history)
-        if track_id not in self.bbox_baselines and len(samples) >= 5:
+        if key not in self.bbox_baselines and len(samples) >= 5:
             initial = samples[:15]
-            self.bbox_baselines[track_id] = (
+            self.bbox_baselines[key] = (
                 float(np.median([sample[0] for sample in initial])),
                 float(np.median([sample[1] for sample in initial])),
                 float(np.median([sample[2] for sample in initial])),
@@ -104,8 +104,8 @@ class CallServerGestureEngine:
             )
 
         raised, reason = False, ""
-        if track_id in self.bbox_baselines:
-            baseline_y1, baseline_h, baseline_x, baseline_center_y = self.bbox_baselines[track_id]
+        if key in self.bbox_baselines:
+            baseline_y1, baseline_h, baseline_x, baseline_center_y = self.bbox_baselines[key]
             elevation = baseline_y1 - y1
             threshold = 0.15 * baseline_h
             if elevation >= threshold and baseline_h > 20:
@@ -141,65 +141,78 @@ class CallServerGestureEngine:
         static_eval: bool = False,
         surface_polygon: Optional[List[List[float]]] = None,
         frame_shape: Optional[Tuple[int, ...]] = None,
+        camera_id: str = "default",
     ) -> Tuple[bool, bool, str]:
-        if now is None:
-            now = time.monotonic()
+        with self._lock:
+            if now is None:
+                now = time.monotonic()
 
-        x1, y1, x2, y2 = box
-        box_h = max(1, y2 - y1)
-        hand_raised = False
-        reason = ""
+            key = (str(camera_id or "default"), int(track_id))
+            x1, y1, x2, y2 = box
+            box_h = max(1, y2 - y1)
+            hand_raised = False
+            reason = ""
 
-        if self.gesture_detection_mode == "disabled":
-            self.reset_track(track_id)
-            return False, False, "Gesture detection disabled"
+            if self.gesture_detection_mode == "disabled":
+                self.reset_track(track_id, camera_id=camera_id)
+                return False, False, "Gesture detection disabled"
 
-        if self.gesture_detection_mode in ("auto", "pose_only"):
-            hand_raised, reason = self._evaluate_pose(keypoints, box_h)
+            if self.gesture_detection_mode in ("auto", "pose_only"):
+                hand_raised, reason = self._evaluate_pose(keypoints, box_h)
 
-        use_bbox = self.gesture_detection_mode == "bbox_only" or (
-            self.gesture_detection_mode == "auto" and keypoints is None
-        )
-        if self.gesture_detection_mode == "pose_only" and not hand_raised:
-            self.bbox_history.pop(track_id, None)
-            if track_id in self.gesture_last_seen and now - self.gesture_last_seen[track_id] > 0.25:
-                self.gesture_start_times.pop(track_id, None)
-                self.gesture_last_seen.pop(track_id, None)
-            return False, False, "Pose keypoints unavailable or no valid raised wrist"
+            use_bbox = self.gesture_detection_mode == "bbox_only" or (
+                self.gesture_detection_mode == "auto" and keypoints is None
+            )
+            if self.gesture_detection_mode == "pose_only" and not hand_raised:
+                self.bbox_history.pop(key, None)
+                if key in self.gesture_last_seen and now - self.gesture_last_seen[key] > 0.25:
+                    self.gesture_start_times.pop(key, None)
+                    self.gesture_last_seen.pop(key, None)
+                return False, False, "Pose keypoints unavailable or no valid raised wrist"
 
-        if use_bbox and not hand_raised and is_seated_at_table:
-            hand_raised, reason = self._evaluate_bbox(track_id, box, surface_polygon, frame_shape)
+            if use_bbox and not hand_raised and is_seated_at_table:
+                hand_raised, reason = self._evaluate_bbox(key, box, surface_polygon, frame_shape)
 
-        if static_eval:
-            return hand_raised, hand_raised, reason
+            if static_eval:
+                return hand_raised, hand_raised, reason
 
-        is_triggered = False
-        if hand_raised and is_seated_at_table:
-            if track_id not in self.gesture_start_times:
-                self.gesture_start_times[track_id] = now
-            self.gesture_last_seen[track_id] = now
-            hold_sec = now - self.gesture_start_times[track_id]
-            if hold_sec >= self.gesture_hold_sec:
-                is_triggered = True
-                reason += f" [Held for {hold_sec:.2f}s >= {self.gesture_hold_sec}s]"
-        else:
-            if track_id in self.gesture_last_seen and (now - self.gesture_last_seen[track_id] > 0.25):
-                self.gesture_start_times.pop(track_id, None)
-                self.gesture_last_seen.pop(track_id, None)
+            is_triggered = False
+            if hand_raised and is_seated_at_table:
+                if key not in self.gesture_start_times:
+                    self.gesture_start_times[key] = now
+                self.gesture_last_seen[key] = now
+                hold_sec = now - self.gesture_start_times[key]
+                if hold_sec >= self.gesture_hold_sec:
+                    is_triggered = True
+                    reason += f" [Held for {hold_sec:.2f}s >= {self.gesture_hold_sec}s]"
+            else:
+                if key in self.gesture_last_seen and (now - self.gesture_last_seen[key] > 0.25):
+                    self.gesture_start_times.pop(key, None)
+                    self.gesture_last_seen.pop(key, None)
 
-        return hand_raised, is_triggered, reason
+            return hand_raised, is_triggered, reason
 
     def reset_all(self) -> None:
-        self.bbox_history.clear()
-        self.bbox_baselines.clear()
-        self.gesture_start_times.clear()
-        self.gesture_last_seen.clear()
+        with self._lock:
+            self.bbox_history.clear()
+            self.bbox_baselines.clear()
+            self.gesture_start_times.clear()
+            self.gesture_last_seen.clear()
 
-    def reset_track(self, track_id: int) -> None:
-        self.bbox_history.pop(track_id, None)
-        self.bbox_baselines.pop(track_id, None)
-        self.gesture_start_times.pop(track_id, None)
-        self.gesture_last_seen.pop(track_id, None)
+    def reset_camera(self, camera_id: str) -> None:
+        cid = str(camera_id or "default")
+        with self._lock:
+            for d in (self.bbox_history, self.bbox_baselines, self.gesture_start_times, self.gesture_last_seen):
+                for k in [k for k in d if k[0] == cid]:
+                    d.pop(k, None)
+
+    def reset_track(self, track_id: int, camera_id: str = "default") -> None:
+        key = (str(camera_id or "default"), int(track_id))
+        with self._lock:
+            self.bbox_history.pop(key, None)
+            self.bbox_baselines.pop(key, None)
+            self.gesture_start_times.pop(key, None)
+            self.gesture_last_seen.pop(key, None)
 
 
 def extract_table_crop(

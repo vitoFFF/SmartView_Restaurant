@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
@@ -11,7 +11,7 @@ from backend.storage.tables_repo import generate_auto_rings
 
 router = APIRouter(tags=["tables"])
 
-ACTION_CONFIRM_HTML = """<!DOCTYPE html>
+ACTION_CONFIRM_HTML = '''<!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,13 +33,14 @@ ACTION_CONFIRM_HTML = """<!DOCTYPE html>
     <span class="badge">SMART VIEW // REAL-TIME SYNC</span>
   </div>
 </body>
-</html>"""
+</html>'''
 
 
 class TableConfigModel(BaseModel):
     id: str
     name: str
     color: str = "#06b6d4"
+    camera_id: str = "default"
     station: str = "Main Hall"
     capacity: int = 4
     detection_polygon: List[List[float]]
@@ -54,20 +55,43 @@ class AutoRingsRequest(BaseModel):
 
 
 @router.get("/api/tables")
-def get_tables(c: AppContainer = Depends(get_container)):
+def get_tables(camera_id: Optional[str] = Query(None), c: AppContainer = Depends(get_container)):
     with c.vision.lock:
-        return list(c.vision.tables)
+        tables = list(c.vision.tables)
+    if camera_id:
+        return [t for t in tables if str(t.get("camera_id") or "default") == camera_id]
+    return tables
 
 
 @router.post("/api/tables")
-def save_tables(tables: List[TableConfigModel], c: AppContainer = Depends(get_container)):
-    data = [t.model_dump() for t in tables]
+def save_tables(
+    tables: List[TableConfigModel],
+    camera_id: Optional[str] = Query(None),
+    c: AppContainer = Depends(get_container),
+):
+    incoming = [t.model_dump() for t in tables]
+    if camera_id:
+        for item in incoming:
+            item["camera_id"] = camera_id
+        with c.vision.lock:
+            preserved = [t for t in c.vision.tables if str(t.get("camera_id") or "default") != camera_id]
+        data = preserved + incoming
+    else:
+        data = incoming
+
     c.vision.save_tables(data)
 
     active_ids = [t["id"] for t in data]
     c.state_manager.sync_tables(active_ids)
     for t in data:
-        c.state_manager.init_table(t["id"], t["name"], t.get("color", "#06b6d4"))
+        c.state_manager.init_table(
+            t["id"],
+            t["name"],
+            t.get("color", "#06b6d4"),
+            camera_id=t.get("camera_id", "default"),
+            station=t.get("station", "Main Hall"),
+            capacity=int(t.get("capacity") or 4),
+        )
     return {"status": "success", "count": len(data)}
 
 
@@ -96,6 +120,7 @@ def mark_cleaned(table_id: str, request: Request, c: AppContainer = Depends(get_
     if request.method == "GET":
         return HTMLResponse(content=ACTION_CONFIRM_HTML)
     return {"status": "ok", "table_id": table_id}
+
 
 @router.post("/api/tables/reset_state")
 def reset_live_state(c: AppContainer = Depends(get_container)):

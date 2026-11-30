@@ -35,10 +35,10 @@ class TableStatus(str, Enum):
 
 
 class TableStateManager:
-    """
+    '''
     Pure Domain State Machine for table lifecycle, SLA tracking, and waiter confirmation.
     Emits one-shot domain events to EventBus and persists completed sessions to SQLite.
-    """
+    '''
 
     def __init__(
         self,
@@ -112,13 +112,27 @@ class TableStateManager:
             for tid in [k for k in self.tables if k not in active_set]:
                 del self.tables[tid]
 
-    def init_table(self, table_id: str, name: str, color: str = "#06b6d4") -> None:
+    def init_table(
+        self,
+        table_id: str,
+        name: str,
+        color: str = "#06b6d4",
+        camera_id: str = "default",
+        station: str = "Main Hall",
+        capacity: int = 4,
+    ) -> None:
         with self.lock:
+            cid = str(camera_id or "default")
+            st = str(station or "Main Hall")
+            cap = int(capacity or 4)
             if table_id not in self.tables:
                 self.tables[table_id] = {
                     "id": table_id,
                     "name": name,
                     "color": color,
+                    "camera_id": cid,
+                    "station": st,
+                    "capacity": cap,
                     "status": TableStatus.FREE,
                     "is_debouncing": False,
                     "people_count": 0,
@@ -149,6 +163,9 @@ class TableStateManager:
             else:
                 self.tables[table_id]["color"] = color
                 self.tables[table_id]["name"] = name
+                self.tables[table_id]["camera_id"] = cid
+                self.tables[table_id]["station"] = st
+                self.tables[table_id]["capacity"] = cap
 
     def trigger_call_server(self, table_id: str, reason: str = "", now: Optional[float] = None) -> bool:
         with self.lock:
@@ -187,7 +204,6 @@ class TableStateManager:
 
     @staticmethod
     def _pose_indicates_seated(kpts: Any, box: Tuple[int, int, int, int]) -> Optional[bool]:
-        """Use COCO hip/knee/ankle vertical compression when keypoints are confident."""
         if kpts is None or len(kpts) < 15:
             return None
         hips = [kpts[i] for i in (11, 12) if len(kpts[i]) > 2 and kpts[i][2] >= 0.35 and kpts[i][1] > 0]
@@ -197,7 +213,6 @@ class TableStateManager:
         hip_y = sum(float(p[1]) for p in hips) / len(hips)
         knee_y = sum(float(p[1]) for p in knees) / len(knees)
         box_h = max(1.0, float(box[3] - box[1]))
-        # Seated patrons have compressed hip-to-knee vertical span relative to box height
         return (knee_y - hip_y) < (0.22 * box_h)
 
     def _classify_seated_tracks(
@@ -207,7 +222,6 @@ class TableStateManager:
         track_boxes: Dict[int, Tuple[int, int, int, int]],
         track_keypoints: Optional[Dict[int, Any]] = None,
     ) -> Set[int]:
-        """Hysteresis-smoothed sitting filter combining bbox aspect ratio and pose hips/knees."""
         counts = t.setdefault("seated_frame_counts", {})
         seated: Set[int] = set()
         active = set(track_ids)
@@ -216,7 +230,6 @@ class TableStateManager:
         for tid in track_ids:
             box = track_boxes.get(tid)
             if box is None:
-                # Preserve with gentle decay instead of hard reset
                 score = max(0, counts.get(tid, 0) - 1)
                 counts[tid] = score
                 if score >= SEATED_CONSECUTIVE_FRAMES:
@@ -234,7 +247,6 @@ class TableStateManager:
             elif ratio < SEATED_ASPECT_RATIO_MAX or pose_seated is True:
                 score = min(SEATED_MAX_SCORE, score + 1)
             else:
-                # Ambiguous band (1.38 <= ratio < 1.55): gentle hysteresis decay
                 score = max(0, score - 1)
 
             counts[tid] = score
@@ -249,7 +261,6 @@ class TableStateManager:
 
     @staticmethod
     def _waiter_is_stationary(v: Dict[str, Any]) -> bool:
-        """True when the waiter's feet have barely moved over the recent window."""
         samples = v.get("feet_samples") or []
         if len(samples) < 2:
             return True
@@ -324,7 +335,6 @@ class TableStateManager:
             if smooth_count > 0 or len(current_set) > 0:
                 t["first_seen_empty"] = None
 
-                # 1. FREE -> Debouncing -> OCCUPIED
                 if t["status"] == TableStatus.FREE and smooth_count > 0:
                     if t["first_seen_seated"] is None:
                         t["first_seen_seated"] = ts
@@ -380,7 +390,6 @@ class TableStateManager:
                     self.events_queue.append(msg)
                     self._emit(TableSeated(table_id=table_id, table_name=t["name"], people_count=t["people_count"]))
 
-                # 2. OCCUPIED: Late guests & Waiter confirmation
                 elif t["status"] == TableStatus.OCCUPIED:
                     t["is_debouncing"] = False
                     outside_tracks = current_set - t["seated_track_ids"]
@@ -590,7 +599,6 @@ class TableStateManager:
                     t["max_guests_recorded"] = max(t["max_guests_recorded"], t["people_count"])
 
             else:
-                # 3. Table is Empty
                 t["first_seen_seated"] = None
                 t["is_debouncing"] = False
 
@@ -608,6 +616,8 @@ class TableStateManager:
                                 "session_id": f"{t['id']}_{int(time.time())}",
                                 "table_id": t["id"],
                                 "table_name": t["name"],
+                                "camera_id": t.get("camera_id", "default"),
+                                "station": t.get("station", "Main Hall"),
                                 "started_at": t.get("session_start_time"),
                                 "vacated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                                 "dwell_duration_seconds": dwell_sec,
@@ -631,7 +641,6 @@ class TableStateManager:
                         self.events_queue.append(msg)
                         self._emit(TableNeedsCleaning(table_id=table_id, table_name=t["name"], dwell_seconds=dwell_sec))
 
-            # 4. Overdue SLA Calculation
             has_active_server = any(v.get("status") == "SERVING" for v in t.get("visitor_history", {}).values())
 
             if t["status"] == TableStatus.OCCUPIED and t["seated_timestamp"] is not None:
