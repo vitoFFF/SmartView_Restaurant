@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ka" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23D4AF37%22/><text x=%2216%22 y=%2222%22 font-size=%2218%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230B0C0E%22>S</text></svg>">
+  <title>Smart View — Spatial Hospitality Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link rel="stylesheet" href="/assets/luxury.css">
+  <script src="/assets/shared.js"></script>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+  <div class="lux-ambient"></div>
+
+  <!-- Left Navigation Rail -->
+  <aside class="side-rail fixed left-0 top-0 bottom-0 w-16 z-40 flex flex-col items-center py-4 gap-3">
+    <nav class="flex flex-col items-center gap-1.5 mt-1">
+      <button onclick="setTab('dashboard')" id="side-dash" class="side-nav-item active" data-i18n-tip="nav_dashboard">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+      </button>
+      <button onclick="setTab('calibration')" id="side-calib" class="side-nav-item" data-i18n-tip="nav_calibration">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+      </button>
+      <button onclick="openAnalyticsModal()" id="side-analytics" class="side-nav-item" data-i18n-tip="nav_analytics">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+      </button>
+      <button onclick="openSettingsModal(false)" id="side-settings" class="side-nav-item" data-i18n-tip="nav_settings">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+      </button>
+      <a href="/waiter" target="_blank" class="side-nav-item" data-i18n-tip="nav_waiter">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+      </a>
+    </nav>
+
+    <div class="mt-auto flex flex-col items-center gap-2">
+      <span id="ws-status-dot" class="w-2.5 h-2.5 rounded-full" style="background:var(--amber);" title="Connecting"></span>
+      <div class="flex flex-col items-center gap-1 p-1 rounded-xl" style="background: var(--surface-elevated); border: 1px solid var(--border);">
+        <button onclick="handleToggleLang()" id="lang-toggle" class="w-8 h-7 rounded-lg text-[10px] font-bold font-mono-lux cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">GE</button>
+        <button onclick="handleToggleTheme()" id="theme-toggle" class="w-8 h-7 rounded-lg flex items-center justify-center cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);"></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="relative z-10 ml-16 p-4 space-y-3.5 max-w-[1920px]">
+
+    <!-- DASHBOARD VIEW -->
+    <div id="view-dashboard" class="space-y-3.5">
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="lux-card p-3.5 rounded-2xl flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="kpi_occupancy"></div>
+            <div class="text-2xl font-extrabold font-mono-lux mt-0.5" id="kpi-occupancy">0%</div>
+            <div class="text-[11px] mt-0.5" style="color:var(--text-faint);" id="kpi-occupancy-sub">0 / 0</div>
+          </div>
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--gold-soft); color:var(--gold);">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5" /></svg>
+          </div>
+        </div>
+
+        <div class="lux-card p-3.5 rounded-2xl flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="kpi_guests"></div>
+            <div class="text-2xl font-extrabold font-mono-lux mt-0.5" id="kpi-guests">0</div>
+            <div class="text-[11px] mt-0.5 flex items-center gap-1.5" style="color:var(--sage);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background:var(--sage);"></span>
+              <span id="kpi-guests-sub">0 / 0</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--sage-soft); color:var(--sage);">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          </div>
+        </div>
+
+        <div class="lux-card p-3.5 rounded-2xl flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="kpi_alerts"></div>
+            <div class="text-2xl font-extrabold font-mono-lux mt-0.5" id="kpi-alerts">0</div>
+            <div class="text-[11px] mt-0.5" style="color:var(--rose);" data-i18n="kpi_alerts_sub"></div>
+          </div>
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--rose-soft); color:var(--rose);">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+          </div>
+        </div>
+
+        <div class="lux-card p-3.5 rounded-2xl flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="kpi_clean"></div>
+            <div class="text-2xl font-extrabold font-mono-lux mt-0.5" id="kpi-clean">0</div>
+            <div class="text-[11px] mt-0.5" style="color:var(--copper);" data-i18n="kpi_clean_sub"></div>
+          </div>
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--copper-soft); color:var(--copper);">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+          </div>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 lux-card p-3.5 rounded-2xl flex items-center justify-between" style="border-color: rgba(212,175,55,0.28);">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider font-mono-lux flex items-center gap-1.5" style="color:var(--gold);">
+              <span class="w-1.5 h-1.5 rounded-full pulse-soft" style="background:var(--gold);"></span>
+              <span data-i18n="kpi_next_table"></span>
+            </div>
+            <div class="text-lg font-extrabold font-mono-lux mt-0.5" id="kpi-next-table">—</div>
+            <div class="text-[10px] mt-0.5" style="color:var(--text-faint);" data-i18n="kpi_next_sub"></div>
+          </div>
+          <div class="text-right font-mono-lux text-sm font-bold" style="color:var(--gold);" id="kpi-next-timer">--:--</div>
+        </div>
+      </div>
+
+      <!-- Floor Viewport + Sidebar -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
+
+        <!-- Left 8 Cols: Quiet Luxury Viewport -->
+        <div class="xl:col-span-8 lux-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-146px)] min-h-[540px]">
+          <div class="px-4 py-2.5 flex items-center justify-between gap-2 flex-shrink-0" style="border-bottom:1px solid var(--border); background:var(--surface-elevated);">
+            <div class="relative flex items-center gap-2 min-w-0" id="videoPickerWrap">
+              <span class="w-2 h-2 rounded-full pulse-soft flex-shrink-0" style="background:var(--sage);"></span>
+              <button type="button" onclick="toggleVideoDropdown(event)" id="videoPickerBtn" class="lux-btn-ghost px-2.5 py-1 rounded-lg text-xs font-bold tracking-wide flex items-center gap-1.5 max-w-[270px] truncate" style="border-color:var(--border);">
+                <span class="truncate" id="videoPickerLabel" data-i18n="room_title"></span>
+                <svg class="w-3.5 h-3.5 flex-shrink-0 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div id="videoDropdownMenu" class="hidden absolute left-0 top-full mt-1.5 w-80 rounded-xl p-2 z-40 animate-lux-in space-y-2" style="background:var(--surface-glass); backdrop-filter:blur(16px); border:1px solid var(--border-strong); box-shadow:var(--shadow);">
+                <div class="px-2 py-0.5 text-[10px] font-mono-lux uppercase tracking-wider" style="color:var(--text-faint);" data-i18n="video_source_label"></div>
+                <div id="videoDropdownList" class="space-y-0.5 max-h-56 overflow-y-auto custom-scrollbar"></div>
+                <div onclick="event.stopPropagation()" class="pt-2 flex items-center gap-1.5" style="border-top:1px solid var(--border);">
+                  <input id="androidIpInput" type="text" value="https://192.168.100.45:4444" placeholder="https://192.168.100.45:4444" class="lux-input flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono-lux" />
+                  <button type="button" onclick="connectAndroidCamera()" class="lux-btn-gold px-2.5 py-1.5 rounded-lg text-[11px] whitespace-nowrap" data-i18n="android_cam_connect"></button>
+                </div>
+              </div>
+              <span id="preset-pill" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-mono-lux font-semibold" style="background:var(--gold-soft); color:var(--gold);">BISTRO</span>
+            </div>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <div class="lux-seg">
+                <button onclick="setFloorView('live')" id="btn-view-live" class="lux-seg-btn active" data-i18n="view_live"></button>
+                <button onclick="setFloorView('floorplan')" id="btn-view-floor" class="lux-seg-btn" data-i18n="view_floorplan"></button>
+              </div>
+
+              <button onclick="toggleTrackers()" id="btn-trackers" class="lux-btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" /></svg>
+                <span data-i18n="trackers_btn"></span>
+              </button>
+
+              <button onclick="togglePrivacyMode()" id="btn-privacy" class="lux-btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
+                <span id="privacy-label" data-i18n="privacy_off"></span>
+              </button>
+
+              <button onclick="toggleFullscreen()" class="lux-btn-ghost p-1.5 rounded-lg" data-i18n-title="fullscreen">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Aspect-locked stage -->
+          <div id="videoViewport" class="relative flex-1 flex items-center justify-center p-2.5 min-h-0 overflow-hidden" style="background: var(--bg);">
+            <div id="videoStage" class="relative rounded-xl overflow-hidden shadow-2xl select-none" style="border:1px solid var(--border); background:#050608;">
+              <img id="liveStream" src="/video_feed?raw=1" class="w-full h-full block object-fill" alt="Live Feed" />
+              <canvas id="vectorOverlay" class="absolute inset-0 w-full h-full cursor-pointer"></canvas>
+              <canvas id="floorplanCanvas" class="hidden absolute inset-0 w-full h-full cursor-pointer"></canvas>
+
+              <!-- Floating Table Popover on Click -->
+              <div id="tablePopover" class="hidden absolute z-30 w-64 p-3.5 rounded-xl animate-lux-in" style="background:var(--surface-glass); backdrop-filter:blur(16px); border:1px solid var(--border-strong); box-shadow:var(--shadow);">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm" id="pop-name"></div>
+                    <div class="text-[11px] font-mono-lux mt-0.5" style="color:var(--text-muted);" id="pop-meta"></div>
+                  </div>
+                  <button onclick="closePopover()" class="text-base leading-none px-1 cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">&times;</button>
+                </div>
+                <div class="text-xs mt-2 font-medium" id="pop-status"></div>
+                <div class="flex gap-1.5 mt-3" id="pop-actions"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Tables & Visual Activity -->
+        <div class="xl:col-span-4 lux-card rounded-2xl p-4 flex flex-col h-[calc(100vh-146px)] min-h-[540px]">
+          <div class="flex justify-between items-center pb-3 flex-shrink-0" style="border-bottom:1px solid var(--border);">
+            <div class="lux-seg">
+              <button onclick="setSideTab('tables')" id="sidetab-tables" class="lux-seg-btn active" data-i18n="sidetab_tables"></button>
+              <button onclick="setSideTab('events')" id="sidetab-events" class="lux-seg-btn" data-i18n="sidetab_events"></button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="resetLiveFloor()" class="lux-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1" data-i18n-title="reset_live_tip">
+                <span>↺</span><span data-i18n="reset_live_btn"></span>
+              </button>
+              <button onclick="setTab('calibration')" class="text-xs font-semibold cursor-pointer border-0 bg-transparent" style="color:var(--gold);" data-i18n="goto_calibration"></button>
+            </div>
+          </div>
+
+          <div id="sidecontent-tables" class="flex-1 overflow-y-auto pr-1 custom-scrollbar mt-3 space-y-2.5">
+            <div id="table-cards" class="space-y-2.5"></div>
+          </div>
+
+          <div id="sidecontent-events" class="hidden flex-1 flex flex-col min-h-0 mt-3 gap-2.5">
+            <div class="p-2.5 rounded-xl lux-card-elevated space-y-2 flex-shrink-0">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-mono-lux">
+                <span class="flex items-center gap-1.5 font-semibold" style="color:var(--sage);">
+                  <span class="w-1.5 h-1.5 rounded-full pulse-soft" style="background:var(--sage);"></span>
+                  <span data-i18n="act_waiter_synced"></span>
+                </span>
+                <div class="flex items-center gap-2 font-bold">
+                  <span style="color:var(--amber);">✋ <span id="act-cnt-summon">0</span></span>
+                  <span style="color:var(--rose);">⚠ <span id="act-cnt-overdue">0</span></span>
+                  <span style="color:var(--copper);">🧹 <span id="act-cnt-clean">0</span></span>
+                </div>
+              </div>
+              <div class="lux-seg w-full">
+                <button type="button" onclick="setActivityFilter('all')" id="act-f-all" class="lux-seg-btn active flex-1" data-i18n="act_filter_all"></button>
+                <button type="button" onclick="setActivityFilter('waiter')" id="act-f-waiter" class="lux-seg-btn flex-1" data-i18n="act_filter_waiter"></button>
+              </div>
+            </div>
+            <div id="event-log-container" class="flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-2">
+              <div class="p-3 rounded-xl lux-card-elevated text-xs" style="color:var(--text-muted);" data-i18n="event_placeholder"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALIBRATION VIEW -->
+    <div id="view-calibration" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+      <div class="xl:col-span-8 lux-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-36px)]">
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2 flex-shrink-0" style="border-bottom:1px solid var(--border); background:var(--surface-elevated);">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-bold text-xs sm:text-sm truncate" data-i18n="calib_title"></span>
+            <div class="lux-seg hidden md:inline-flex">
+              <button onclick="setEditLayer('surface')" id="layer-surface" class="lux-seg-btn active" data-i18n="ring_mode_surface"></button>
+              <button onclick="setEditLayer('detection')" id="layer-detection" class="lux-seg-btn" data-i18n="ring_mode_seating"></button>
+              <button onclick="setEditLayer('waiter')" id="layer-waiter" class="lux-seg-btn" data-i18n="ring_mode_waiter"></button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button onclick="refreshSnapshot()" class="lux-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+              <span data-i18n="refresh_snapshot"></span>
+            </button>
+            <div class="flex items-center rounded-lg px-1 py-0.5" style="background:var(--bg); border:1px solid var(--border);">
+              <button onclick="changeZoom(-0.25)" class="px-2 py-0.5 text-xs cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">&minus;</button>
+              <span id="zoom-text" class="font-mono-lux text-[11px] w-11 text-center">100%</span>
+              <button onclick="changeZoom(0.25)" class="px-2 py-0.5 text-xs cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">+</button>
+              <button onclick="resetZoom()" class="text-[10px] px-1.5 py-0.5 cursor-pointer border-0 bg-transparent" style="color:var(--text-muted); border-left:1px solid var(--border);">1x</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="calibViewport" class="relative flex-1 flex items-center justify-center overflow-auto p-2.5" style="background:var(--bg);">
+          <canvas id="calibCanvas" class="block rounded-xl shadow-2xl cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <div class="xl:col-span-4 lux-card rounded-2xl p-5 flex flex-col gap-3.5 h-[calc(100vh-36px)]">
+        <div id="edit-banner" class="hidden p-2.5 rounded-xl flex items-center justify-between gap-2" style="background:var(--gold-soft); border:1px solid rgba(212,175,55,0.35);">
+          <span class="text-xs font-bold truncate" style="color:var(--gold);" id="edit-banner-text"></span>
+          <button onclick="cancelEdit()" class="text-[11px] px-2 py-1 rounded-lg lux-btn-ghost" data-i18n="cancel_edit"></button>
+        </div>
+
+        <p class="text-xs leading-relaxed" style="color:var(--text-muted);" data-i18n="calib_hint"></p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="col-span-2">
+            <label class="text-[10px] font-bold uppercase tracking-wider block mb-1" style="color:var(--text-muted);" data-i18n="table_name_label"></label>
+            <input id="newTableName" data-i18n-placeholder="table_name_placeholder" class="lux-input w-full px-3 py-2 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider block mb-1" style="color:var(--text-muted);" data-i18n="station_label"></label>
+            <input id="newTableStation" value="Main Hall" list="station-suggestions" class="lux-input w-full px-3 py-2 rounded-xl text-xs" />
+            <datalist id="station-suggestions">
+              <option value="Main Hall">
+              <option value="Terrace">
+              <option value="VIP">
+              <option value="Bar">
+            </datalist>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider block mb-1" style="color:var(--text-muted);" data-i18n="capacity_label"></label>
+            <input id="newTableCapacity" type="number" min="1" max="50" value="4" class="lux-input w-full px-3 py-2 rounded-xl text-xs font-mono-lux" />
+          </div>
+          <div class="col-span-2 flex items-center justify-between gap-1.5 flex-wrap">
+            <span class="text-[10px]" style="color:var(--text-faint);" data-i18n="capacity_any_hint"></span>
+            <div class="flex gap-1">
+              <button type="button" onclick="setCapacityPreset(2)" class="lux-btn-ghost px-2 py-0.5 rounded text-[10px] font-mono-lux">2</button>
+              <button type="button" onclick="setCapacityPreset(4)" class="lux-btn-ghost px-2 py-0.5 rounded text-[10px] font-mono-lux">4</button>
+              <button type="button" onclick="setCapacityPreset(6)" class="lux-btn-ghost px-2 py-0.5 rounded text-[10px] font-mono-lux">6</button>
+              <button type="button" onclick="setCapacityPreset(8)" class="lux-btn-ghost px-2 py-0.5 rounded text-[10px] font-mono-lux">8</button>
+              <button type="button" onclick="setCapacityPreset(10)" class="lux-btn-ghost px-2 py-0.5 rounded text-[10px] font-mono-lux">10</button>
+              <button type="button" onclick="setCapacityPreset(12)" class="lux-btn-ghost px-2 py-0.5 rounded text-[10px] font-mono-lux">12</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 p-3 rounded-xl lux-card-elevated">
+          <div>
+            <div class="flex justify-between text-[10px] font-mono-lux mb-1">
+              <span data-i18n="seating_pad_label"></span>
+              <span id="seating-pad-val" style="color:var(--sage);">0.06</span>
+            </div>
+            <input type="range" id="seatingPadSlider" min="0.02" max="0.16" step="0.01" value="0.06" oninput="onRingSliderChange()" class="w-full accent-emerald-400 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] font-mono-lux mb-1">
+              <span data-i18n="waiter_pad_label"></span>
+              <span id="waiter-pad-val" style="color:var(--violet);">0.12</span>
+            </div>
+            <input type="range" id="waiterPadSlider" min="0.05" max="0.24" step="0.01" value="0.12" oninput="onRingSliderChange()" class="w-full accent-violet-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider block mb-1.5" style="color:var(--text-muted);" data-i18n="zone_color_label"></label>
+          <div class="flex gap-2 items-center" id="color-palette-picker"></div>
+        </div>
+
+        <div class="space-y-2">
+          <button onclick="finishTable()" id="save-table-btn" class="lux-btn-gold w-full py-2.5 rounded-xl text-xs" data-i18n="save_table"></button>
+          <div class="flex gap-2">
+            <button onclick="undoLastPoint()" class="lux-btn-ghost flex-1 py-2 rounded-xl text-xs font-semibold" data-i18n="undo_point"></button>
+            <button onclick="resetCurrentPoly()" class="lux-btn-ghost px-4 py-2 rounded-xl text-xs font-semibold" style="color:var(--rose);" data-i18n="clear"></button>
+          </div>
+        </div>
+
+        <div class="h-px" style="background:var(--border);"></div>
+
+        <div class="flex-1 flex flex-col min-h-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold" data-i18n="configured_tables"></span>
+            <span id="zone-count-chip" class="text-[10px] font-mono-lux px-2 py-0.5 rounded-full" style="background:var(--surface-elevated); color:var(--text-muted);">0</span>
+          </div>
+          <ul id="configuredList" class="space-y-2 overflow-y-auto flex-1 pr-1 custom-scrollbar text-xs"></ul>
+        </div>
+
+        <button onclick="saveAllPolygons(true)" class="w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer border-0" style="background:var(--sage); color:#0B0C0E;" data-i18n="save_all_zones"></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- UNIFIED HOSPITALITY SETTINGS + COLLAPSIBLE DIAGNOSTICS -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="lux-card rounded-2xl max-w-2xl w-full p-6 space-y-5 animate-lux-in">
+      <div class="flex justify-between items-start pb-3" style="border-bottom:1px solid var(--border);">
+        <div>
+          <h3 class="text-base font-bold" data-i18n="settings_title"></h3>
+          <p class="text-[11px] mt-0.5" style="color:var(--text-muted);" data-i18n="settings_subtitle"></p>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-xl leading-none px-1.5 cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">&times;</button>
+      </div>
+
+      <div class="space-y-4 max-h-[68vh] overflow-y-auto pr-1 custom-scrollbar text-xs">
+
+        <!-- 1. Venue Presets -->
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider mb-2" style="color:var(--gold);" data-i18n="preset_label"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="preset-cards">
+            <button type="button" onclick="selectPreset('fine_dining')" data-preset="fine_dining" class="preset-card text-left p-3 rounded-xl lux-card-elevated cursor-pointer transition-all">
+              <div class="font-bold text-xs" data-i18n="preset_fine_dining"></div>
+              <div class="text-[10px] mt-1 leading-relaxed" style="color:var(--text-muted);" data-i18n="preset_fine_dining_desc"></div>
+            </button>
+            <button type="button" onclick="selectPreset('bistro')" data-preset="bistro" class="preset-card text-left p-3 rounded-xl lux-card-elevated cursor-pointer transition-all">
+              <div class="font-bold text-xs" data-i18n="preset_bistro"></div>
+              <div class="text-[10px] mt-1 leading-relaxed" style="color:var(--text-muted);" data-i18n="preset_bistro_desc"></div>
+            </button>
+            <button type="button" onclick="selectPreset('high_turnover')" data-preset="high_turnover" class="preset-card text-left p-3 rounded-xl lux-card-elevated cursor-pointer transition-all">
+              <div class="font-bold text-xs" data-i18n="preset_high_turnover"></div>
+              <div class="text-[10px] mt-1 leading-relaxed" style="color:var(--text-muted);" data-i18n="preset_high_turnover_desc"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Service & Display Controls -->
+        <div class="p-4 rounded-xl lux-card-elevated space-y-3.5">
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-semibold" data-i18n="sla_timer"></span>
+              <span class="font-mono-lux font-bold" style="color:var(--gold);"><span id="sla-val">90</span>s</span>
+            </div>
+            <input type="range" id="setting-alert-threshold" min="30" max="300" step="10" value="90" oninput="document.getElementById('sla-val').innerText = this.value" class="w-full accent-amber-400 cursor-pointer" />
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold" data-i18n="trackers_toggle"></div>
+              <div class="text-[10px]" style="color:var(--text-muted);" data-i18n="trackers_toggle_desc"></div>
+            </div>
+            <input type="checkbox" id="setting-show-boxes-lux" class="w-4 h-4 accent-amber-400 cursor-pointer" />
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold" data-i18n="gesture_toggle"></div>
+              <div class="text-[10px]" style="color:var(--text-muted);" data-i18n="gesture_toggle_desc"></div>
+            </div>
+            <input type="checkbox" id="setting-gesture-enabled" class="w-4 h-4 accent-amber-400 cursor-pointer" />
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold" data-i18n="privacy_toggle"></div>
+              <div class="text-[10px]" style="color:var(--text-muted);" data-i18n="privacy_toggle_desc"></div>
+            </div>
+            <input type="checkbox" id="setting-privacy-blur" class="w-4 h-4 accent-amber-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- 3. Webhook + Waiter App QR -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-7 p-4 rounded-xl lux-card-elevated space-y-2.5 flex flex-col justify-between">
+            <div>
+              <label class="font-bold text-[11px] uppercase tracking-wider block mb-1.5" style="color:var(--text-muted);" data-i18n="n8n_url_label"></label>
+              <div class="flex gap-2">
+                <input type="text" id="setting-n8n-url" class="lux-input flex-1 px-3 py-2 rounded-xl text-xs font-mono-lux" />
+                <button type="button" onclick="testN8nWebhook()" class="lux-btn-ghost px-3 py-2 rounded-xl text-xs font-semibold" data-i18n="n8n_test"></button>
+              </div>
+              <div id="n8n-test-status" class="text-[10px] font-mono-lux mt-1.5"></div>
+            </div>
+          </div>
+
+          <div class="sm:col-span-5 p-3.5 rounded-xl lux-card-elevated flex items-center gap-3">
+            <div id="waiter-qr-box" class="w-16 h-16 rounded-lg bg-white p-1 flex-shrink-0 flex items-center justify-center overflow-hidden"></div>
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="font-bold text-[11px] leading-tight" data-i18n="waiter_qr_title"></div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="copyWaiterUrl()" class="lux-btn-ghost px-2 py-1 rounded-md text-[10px] font-semibold" data-i18n="copy_link"></button>
+                <a href="/waiter" target="_blank" class="lux-btn-gold px-2 py-1 rounded-md text-[10px] no-underline inline-flex items-center" data-i18n="open_app"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Collapsed Engineering & Diagnostics Drawer -->
+        <details id="diag-drawer" class="rounded-xl lux-card-elevated overflow-hidden">
+          <summary class="px-4 py-3 cursor-pointer font-mono-lux text-[11px] font-bold flex items-center justify-between select-none" style="color:var(--text-muted);">
+            <span data-i18n="diag_accordion"></span>
+            <span id="diag-telemetry" class="text-[10px]" style="color:var(--gold);">-- fps</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2 space-y-3" style="border-top:1px solid var(--border);">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="model_label"></label>
+                <select id="diag-model-dropdown" onchange="onModelChange(this.value)" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="video_source_label"></label>
+                <select id="diag-video-dropdown" onchange="onVideoSourceChange(this.value)" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="waiter_engine"></label>
+                <select id="setting-waiter-mode" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux">
+                  <option value="ai_model">AI Model (YOLO Waiter)</option>
+                  <option value="heuristic">Geometric Heuristic</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono-lux mb-1" style="color:var(--text-muted);" data-i18n="tracker_label"></label>
+                <select id="setting-tracker" class="lux-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-lux">
+                  <option value="botsort.yaml">BoT-SORT</option>
+                  <option value="bytetrack.yaml">ByteTrack</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-mono-lux mb-1">
+                  <span data-i18n="conf_label"></span>
+                  <span id="conf-val">0.25</span>
+                </div>
+                <input type="range" id="setting-conf" min="0.05" max="0.90" step="0.05" value="0.25" oninput="document.getElementById('conf-val').innerText = parseFloat(this.value).toFixed(2)" class="w-full accent-amber-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-mono-lux mb-1">
+                  <span data-i18n="iou_opt_hint"></span>
+                  <span id="iou-val">0.50</span>
+                </div>
+                <input type="range" id="setting-iou" min="0.10" max="0.95" step="0.05" value="0.50" oninput="document.getElementById('iou-val').innerText = parseFloat(this.value).toFixed(2)" class="w-full accent-amber-400" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-4 pt-1">
+              <label class="flex items-center gap-2 text-[11px] cursor-pointer">
+                <input type="checkbox" id="diag-annotated-stream" onchange="toggleAnnotatedStream(this.checked)" class="accent-amber-400" />
+                <span data-i18n="raw_boxes_label"></span>
+              </label>
+              <label class="flex items-center gap-2 text-[11px] cursor-pointer">
+                <input type="checkbox" id="setting-show-trails" class="accent-amber-400" />
+                <span data-i18n="trails_label"></span>
+              </label>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="flex gap-2.5 pt-3" style="border-top:1px solid var(--border);">
+        <button onclick="closeSettingsModal()" class="lux-btn-ghost px-4 py-2.5 rounded-xl text-xs font-semibold" data-i18n="close"></button>
+        <button onclick="saveSettingsForm()" class="lux-btn-gold flex-1 py-2.5 rounded-xl text-xs" data-i18n="save_apply"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REAL EXECUTIVE ANALYTICS MODAL -->
+  <div id="analytics-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="lux-card rounded-2xl max-w-3xl w-full p-6 space-y-5 animate-lux-in">
+      <div class="flex justify-between items-start pb-3" style="border-bottom:1px solid var(--border);">
+        <div>
+          <h3 class="text-lg font-bold" data-i18n="analytics_title"></h3>
+          <p class="text-xs mt-0.5" style="color:var(--text-muted);" data-i18n="analytics_subtitle"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetAnalyticsHistory()" class="lux-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold" style="color:var(--rose);" data-i18n="reset_history_btn"></button>
+          <button onclick="toggleAnalyticsModal(false)" class="text-xl leading-none px-1.5 cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">&times;</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="p-3.5 rounded-xl lux-card-elevated">
+          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_sessions"></div>
+          <div class="text-xl font-extrabold font-mono-lux mt-1" id="stat-sessions">0</div>
+        </div>
+        <div class="p-3.5 rounded-xl lux-card-elevated">
+          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_stay"></div>
+          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--gold);" id="stat-stay">0 min</div>
+        </div>
+        <div class="p-3.5 rounded-xl lux-card-elevated">
+          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_waiter_delay"></div>
+          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--sage);" id="stat-waiter-delay">0s</div>
+        </div>
+        <div class="p-3.5 rounded-xl lux-card-elevated">
+          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_reset_delay"></div>
+          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--copper);" id="stat-reset-delay">0s</div>
+        </div>
+        <div class="p-3.5 rounded-xl lux-card-elevated">
+          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_utilization"></div>
+          <div class="text-xl font-extrabold font-mono-lux mt-1" id="stat-utilization">0%</div>
+        </div>
+        <div class="p-3.5 rounded-xl lux-card-elevated">
+          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_sla"></div>
+          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--sage);" id="stat-sla">100%</div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl lux-card-elevated space-y-3">
+        <div class="flex justify-between items-center text-xs font-mono-lux" style="color:var(--text-muted);">
+          <span data-i18n="chart_title"></span>
+          <span style="color:var(--gold);"><span data-i18n="stat_peak"></span>: <b id="stat-peak-window">N/A</b></span>
+        </div>
+        <div id="analytics-vertical-bars" class="h-44 flex items-end justify-between gap-1.5 pt-4 pb-1" style="border-bottom:1px solid var(--border);"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var S = window.Saloon;
+    var PALETTE = ['#D4AF37', '#34D399', '#38BDF8', '#A78BFA', '#FB7185', '#FB923C', '#2DD4BF', '#818CF8'];
+
+    var state = {
+      tab: 'dashboard',
+      floorView: 'live',
+      privacyBlur: false,
+      showTrackers: localStorage.getItem('saloon_trackers') !== 'false',
+      annotatedStream: false,
+      selectedPreset: 'bistro',
+      alertThreshold: 90,
+      tables: [],
+      overlay: { detections: [], table_polygons: [] },
+      configuredTables: [],
+      tableMetaById: {},
+      selectedPopoverTableId: null,
+      fps: 0,
+      frameMs: 0,
+      device: '',
+      videos: [],
+      currentVideo: '',
+      androidCamUrl: 'https://192.168.100.45:4444',
+      activityFilter: 'all',
+      activityItems: [],
+      dispatchCounts: { summon: 0, overdue: 0, clean: 0 }
+    };
+
+    var smoothBoxes = {};
+    var animLoopStarted = false;
+
+    var ICON_SUN = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    var ICON_MOON = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    function syncThemeIcon() {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.innerHTML = S.getTheme() === 'dark' ? ICON_SUN : ICON_MOON;
+    }
+
+    function syncLangLabel() {
+      var btn = document.getElementById('lang-toggle');
+      if (btn) btn.textContent = S.getLang() === 'ge' ? 'GE' : 'EN';
+    }
+
+    window.handleToggleTheme = function () {
+      S.toggleTheme();
+      syncThemeIcon();
+      drawLiveOverlay();
+      drawFloorplan();
+    };
+
+    window.handleToggleLang = function () {
+      S.toggleLang();
+      syncLangLabel();
+      syncPrivacyUi();
+      syncVideoPickerLabel();
+      renderDashboard();
+      renderActivityTimeline();
+      if (state.tab === 'calibration') renderConfigList();
+    };
+
+    /* ==============================
+       Aspect-Locked Video Stage
+    ============================== */
+    var videoViewport = document.getElementById('videoViewport');
+    var videoStage = document.getElementById('videoStage');
+    var liveStream = document.getElementById('liveStream');
+    var vectorCanvas = document.getElementById('vectorOverlay');
+    var floorCanvas = document.getElementById('floorplanCanvas');
+    var floorBackdropImg = new Image();
+    floorBackdropImg.onload = function () { drawFloorplan(); };
+
+    function fitStage() {
+      if (!videoViewport || !videoStage) return;
+      var pad = 20;
+      var availW = Math.max(200, videoViewport.clientWidth - pad);
+      var availH = Math.max(150, videoViewport.clientHeight - pad);
+      var natW = liveStream && liveStream.naturalWidth > 0 ? liveStream.naturalWidth : 16;
+      var natH = liveStream && liveStream.naturalHeight > 0 ? liveStream.naturalHeight : 9;
+      var ar = natW / natH;
+
+      var w = availW;
+      var h = w / ar;
+      if (h > availH) {
+        h = availH;
+        w = h * ar;
+      }
+      w = Math.floor(w);
+      h = Math.floor(h);
+      videoStage.style.width = w + 'px';
+      videoStage.style.height = h + 'px';
+
+      var dpr = window.devicePixelRatio || 1;
+      [vectorCanvas, floorCanvas].forEach(function (cvs) {
+        if (!cvs) return;
+        cvs.width = Math.max(1, Math.floor(w * dpr));
+        cvs.height = Math.max(1, Math.floor(h * dpr));
+      });
+      drawLiveOverlay();
+      drawFloorplan();
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(fitStage).observe(videoViewport);
+    }
+    window.addEventListener('resize', fitStage);
+    liveStream.addEventListener('load', fitStage);
+
+    /* ==============================
+       Floor View, Trackers & Privacy
+    ============================== */
+    window.setFloorView = function (mode) {
+      state.floorView = mode;
+      document.getElementById('btn-view-live').classList.toggle('active', mode === 'live');
+      document.getElementById('btn-view-floor').classList.toggle('active', mode === 'floorplan');
+      liveStream.classList.toggle('hidden', mode !== 'live');
+      vectorCanvas.classList.toggle('hidden', mode !== 'live');
+      floorCanvas.classList.toggle('hidden', mode !== 'floorplan');
+      if (mode === 'floorplan') {
+        floorBackdropImg.src = '/api/snapshot?t=' + Date.now();
+      }
+      closePopover();
+      drawLiveOverlay();
+      drawFloorplan();
+    };
+
+    function syncTrackersUi() {
+      var btn = document.getElementById('btn-trackers');
+      if (!btn) return;
+      if (state.showTrackers) {
+        btn.style.borderColor = 'var(--gold)';
+        btn.style.color = 'var(--gold)';
+        btn.style.background = 'var(--gold-soft)';
+      } else {
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        btn.style.background = '';
+      }
+    }
+
+    window.toggleTrackers = function () {
+      state.showTrackers = !state.showTrackers;
+      localStorage.setItem('saloon_trackers', state.showTrackers ? 'true' : 'false');
+      syncTrackersUi();
+      drawLiveOverlay();
+    };
+
+    function syncPrivacyUi() {
+      var btn = document.getElementById('btn-privacy');
+      var lbl = document.getElementById('privacy-label');
+      if (!btn || !lbl) return;
+      if (state.privacyBlur) {
+        btn.style.borderColor = 'var(--gold)';
+        btn.style.color = 'var(--gold)';
+        btn.style.background = 'var(--gold-soft)';
+        lbl.textContent = S.t('privacy_on');
+      } else {
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        btn.style.background = '';
+        lbl.textContent = S.t('privacy_off');
+      }
+    }
+
+    window.togglePrivacyMode = async function () {
+      state.privacyBlur = !state.privacyBlur;
+      syncPrivacyUi();
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ privacy_blur: state.privacyBlur })
+      });
+    };
+
+    window.toggleAnnotatedStream = function (enabled) {
+      state.annotatedStream = !!enabled;
+      liveStream.src = state.annotatedStream ? '/video_feed' : '/video_feed?raw=1';
+      drawLiveOverlay();
+    };
+
+    window.toggleFullscreen = function () {
+      if (!document.fullscreenElement) videoStage.requestFullscreen().catch(function () {});
+      else document.exitFullscreen();
+    };
+
+    /* ==============================
+       Video Dropdown Picker
+    ============================== */
+    function syncVideoPickerLabel() {
+      var lbl = document.getElementById('videoPickerLabel');
+      if (!lbl) return;
+      var vLabel = state.currentVideo === 'android_ip_cam' ? S.t('android_cam_label') : state.currentVideo;
+      lbl.textContent = vLabel ? (S.t('room_title') + ' • ' + vLabel) : S.t('room_title');
+    }
+
+    function renderVideoDropdown() {
+      var listEl = document.getElementById('videoDropdownList');
+      if (!listEl) return;
+      listEl.innerHTML = state.videos.map(function (v) {
+        var active = v.name === state.currentVideo;
+        var isStream = v.kind === 'stream' || v.name === 'android_ip_cam';
+        var label = isStream ? S.t('android_cam_label') : v.name;
+        var badge = isStream ? 'LIVE' : (v.size_mb + ' MB');
+        return (
+          '<button type="button" onclick="selectVideoFromHeader(\'' + S.esc(v.name) + '\')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between gap-2 cursor-pointer border-0 transition-colors" style="background:' + (active ? 'var(--gold-soft)' : 'transparent') + '; color:' + (active ? 'var(--gold)' : 'var(--text)') + ';">' +
+            '<span class="font-mono-lux truncate">' + S.esc(label) + '</span>' +
+            '<span class="text-[10px] font-mono-lux opacity-80 flex-shrink-0" style="color:' + (isStream ? 'var(--sage)' : 'inherit') + ';">' + S.esc(badge) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    window.toggleVideoDropdown = async function (ev) {
+      if (ev) ev.stopPropagation();
+      var menu = document.getElementById('videoDropdownMenu');
+      if (menu.classList.contains('hidden')) {
+        await loadVideoPicker();
+        menu.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+      }
+    };
+
+    window.selectVideoFromHeader = async function (name) {
+      document.getElementById('videoDropdownMenu').classList.add('hidden');
+      await onVideoSourceChange(name);
+    };
+
+    async function loadVideoPicker() {
+      try {
+        var [vRes, cvRes] = await Promise.all([fetch('/api/videos'), fetch('/api/video_source')]);
+        var vData = await vRes.json();
+        var cvData = await cvRes.json();
+        state.videos = vData.videos || [];
+        state.currentVideo = cvData.current_video || '';
+        if (cvData.android_camera_url || vData.android_camera_url) {
+          state.androidCamUrl = cvData.android_camera_url || vData.android_camera_url;
+          var ipIn = document.getElementById('androidIpInput');
+          if (ipIn) ipIn.value = state.androidCamUrl;
+        }
+        syncVideoPickerLabel();
+        renderVideoDropdown();
+      } catch (e) {}
+    }
+
+    document.addEventListener('click', function (e) {
+      var wrap = document.getElementById('videoPickerWrap');
+      var menu = document.getElementById('videoDropdownMenu');
+      if (menu && wrap && !wrap.contains(e.target)) menu.classList.add('hidden');
+    });
+
+    /* ==============================
+       Vector Overlays & Luxury Trackers
+    ============================== */
+    function getStatusColors(tbl) {
+      if (tbl.call_server_alert) return { stroke: '#F59E0B', fill: 'rgba(245,158,11,0.26)', badge: '#F59E0B' };
+      if (tbl.alert) return { stroke: '#FB7185', fill: 'rgba(251,113,133,0.26)', badge: '#FB7185' };
+      if (tbl.status === 'NEEDS_CLEANING') return { stroke: '#FB923C', fill: 'rgba(251,146,60,0.22)', badge: '#FB923C' };
+      if (tbl.is_debouncing) return { stroke: '#F59E0B', fill: 'rgba(245,158,11,0.16)', badge: '#F59E0B' };
+      if (tbl.status === 'OCCUPIED') {
+        return tbl.waiter_visited
+          ? { stroke: '#A78BFA', fill: 'rgba(167,139,250,0.18)', badge: '#A78BFA' }
+          : { stroke: '#D4AF37', fill: 'rgba(212,175,55,0.20)', badge: '#D4AF37' };
+      }
+      return { stroke: '#34D399', fill: 'rgba(52,211,153,0.10)', badge: '#34D399' };
+    }
+
+    function polyCentroid(pts, w, h) {
+      var sx = 0, sy = 0;
+      pts.forEach(function (p) { sx += p[0] * w; sy += p[1] * h; });
+      return { x: sx / pts.length, y: sy / pts.length };
+    }
+
+    function drawPill(ctx, cx, cy, text, accent) {
+      ctx.font = '700 12px "Noto Sans Georgian", "JetBrains Mono", sans-serif';
+      var tw = ctx.measureText(text).width;
+      var pw = tw + 20;
+      var ph = 24;
+      var dpr = window.devicePixelRatio || 1;
+      var x = Math.max(6, Math.min(ctx.canvas.width / dpr - pw - 6, cx - pw / 2));
+      var y = Math.max(6, Math.min(ctx.canvas.height / dpr - ph - 6, cy - ph / 2));
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(11, 12, 14, 0.86)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, pw, ph, 12);
+      else ctx.rect(x, y, pw, ph);
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(x + 9, y + ph / 2, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#F4F1EA';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + 16, y + ph / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function drawLuxuryBrackets(ctx, x1, y1, x2, y2, color, lw, tag) {
+      var bw = x2 - x1, bh = y2 - y1;
+      if (bw < 6 || bh < 6) return;
+      var c = Math.max(5, Math.min(13, bw * 0.24, bh * 0.24));
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + c); ctx.lineTo(x1, y1); ctx.lineTo(x1 + c, y1);
+      ctx.moveTo(x2 - c, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + c);
+      ctx.moveTo(x1, y2 - c); ctx.lineTo(x1, y2); ctx.lineTo(x1 + c, y2);
+      ctx.moveTo(x2 - c, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - c);
+      ctx.stroke();
+
+      if (tag) {
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        var tw = ctx.measureText(tag).width;
+        var pw = tw + 10, ph = 16;
+        var bx = Math.max(2, x1), by = Math.max(2, y1 - ph - 4);
+        ctx.fillStyle = 'rgba(11, 12, 14, 0.80)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, pw, ph, 5);
+        else ctx.rect(bx, by, pw, ph);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#F4F1EA';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, bx + 5, by + ph / 2 + 0.5);
+      }
+      ctx.restore();
+    }
+
+    function buildOverlayTables() {
+      var stateById = {};
+      state.tables.forEach(function (t) { stateById[t.id] = t; });
+      var polys = (state.overlay && state.overlay.table_polygons) || [];
+      if (!polys.length && state.configuredTables.length) polys = state.configuredTables;
+      return polys.map(function (p) {
+        var st = stateById[p.id] || {};
+        return Object.assign({}, p, st);
+      });
+    }
+
+    function drawLiveOverlay() {
+      if (state.floorView !== 'live') return;
+      var ctx = vectorCanvas.getContext('2d');
+      var dpr = window.devicePixelRatio || 1;
+      var w = vectorCanvas.width / dpr;
+      var h = vectorCanvas.height / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (state.annotatedStream) return;
+
+      var items = buildOverlayTables();
+      items.forEach(function (tbl) {
+        var pts = tbl.surface_polygon && tbl.surface_polygon.length >= 3 ? tbl.surface_polygon : tbl.detection_polygon;
+        if (!pts || pts.length < 3) return;
+        var col = getStatusColors(tbl);
+
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach(function (p, i) {
+          var px = p[0] * w, py = p[1] * h;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = col.fill;
+        ctx.fill();
+        ctx.strokeStyle = col.stroke;
+        ctx.lineWidth = (tbl.alert || tbl.call_server_alert) ? 2.6 : 1.7;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      if (state.showTrackers && state.overlay && Array.isArray(state.overlay.detections)) {
+        var tblMap = {};
+        items.forEach(function (it) { tblMap[it.id] = it; });
+        var activeIds = {};
+        state.overlay.detections.forEach(function (det) {
+          if (!det.box || det.box.length < 4) return;
+          activeIds[det.id] = true;
+          var tx1 = det.box[0] * w, ty1 = det.box[1] * h, tx2 = det.box[2] * w, ty2 = det.box[3] * h;
+          var sb = smoothBoxes[det.id];
+          if (!sb) {
+            sb = [tx1, ty1, tx2, ty2];
+          } else {
+            var a = 0.35;
+            sb[0] += (tx1 - sb[0]) * a;
+            sb[1] += (ty1 - sb[1]) * a;
+            sb[2] += (tx2 - sb[2]) * a;
+            sb[3] += (ty2 - sb[3]) * a;
+          }
+          smoothBoxes[det.id] = sb;
+
+          var tbl = det.table_id ? tblMap[det.table_id] : null;
+          if (det.is_waiter) {
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], '#D4AF37', 1.8, 'W' + String(det.id).padStart(2, '0'));
+          } else if (tbl && tbl.call_server_alert) {
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], '#F59E0B', 2.0, '✋ P' + String(det.id).padStart(2, '0'));
+          } else if (tbl) {
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], 'rgba(244,241,234,0.82)', 1.35, 'P' + String(det.id).padStart(2, '0'));
+          } else {
+            drawLuxuryBrackets(ctx, sb[0], sb[1], sb[2], sb[3], 'rgba(161,161,170,0.44)', 1.0, null);
+          }
+        });
+        Object.keys(smoothBoxes).forEach(function (k) {
+          if (!activeIds[k]) delete smoothBoxes[k];
+        });
+      }
+
+      items.forEach(function (tbl) {
+        var pts = tbl.surface_polygon && tbl.surface_polygon.length >= 3 ? tbl.surface_polygon : tbl.detection_polygon;
+        if (!pts || pts.length < 3) return;
+        var col = getStatusColors(tbl);
+        var c = polyCentroid(pts, w, h);
+        var label = tbl.name;
+        if (tbl.call_server_alert) label = '✋ ' + tbl.name;
+        else if (tbl.is_debouncing) label = tbl.name + ' · ...';
+        else if (tbl.status === 'OCCUPIED') label = tbl.name + ' · ' + (tbl.people_count || 0) + 'P · ' + S.fmtElapsed(tbl.elapsed_seconds || 0);
+        else if (tbl.status === 'NEEDS_CLEANING') label = tbl.name + ' · RESET';
+        drawPill(ctx, c.x, c.y, label, col.badge);
+      });
+    }
+
+    function drawFloorplan() {
+      if (state.floorView !== 'floorplan') return;
+      var ctx = floorCanvas.getContext('2d');
+      var dpr = window.devicePixelRatio || 1;
+      var w = floorCanvas.width / dpr;
+      var h = floorCanvas.height / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      var isLight = S.getTheme() === 'light';
+      ctx.fillStyle = isLight ? '#F3F0E8' : '#0B0C0E';
+      ctx.fillRect(0, 0, w, h);
+
+      if (floorBackdropImg.complete && floorBackdropImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = isLight ? 0.24 : 0.22;
+        ctx.filter = 'grayscale(100%) contrast(1.08) blur(1px)';
+        ctx.drawImage(floorBackdropImg, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = isLight ? 'rgba(24,24,27,0.10)' : 'rgba(255,255,255,0.08)';
+      var step = 28;
+      for (var gx = step / 2; gx < w; gx += step) {
+        for (var gy = step / 2; gy < h; gy += step) {
+          ctx.fillRect(gx, gy, 1.2, 1.2);
+        }
+      }
+
+      ctx.save();
+      ctx.strokeStyle = isLight ? 'rgba(154,123,44,0.22)' : 'rgba(212,175,55,0.20)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = isLight ? '#9A7B2C' : '#D4AF37';
+      ctx.fillText('ARCHITECTURAL FLOORPLAN // LIVE', 26, 32);
+      ctx.restore();
+
+      var items = buildOverlayTables();
+      items.forEach(function (tbl) {
+        var det = tbl.detection_polygon || [];
+        var surf = tbl.surface_polygon && tbl.surface_polygon.length >= 3 ? tbl.surface_polygon : det;
+        if (!surf || surf.length < 3) return;
+        var col = getStatusColors(tbl);
+
+        if (det.length >= 3) {
+          ctx.save();
+          ctx.beginPath();
+          det.forEach(function (p, i) { i === 0 ? ctx.moveTo(p[0] * w, p[1] * h) : ctx.lineTo(p[0] * w, p[1] * h); });
+          ctx.closePath();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = isLight ? 'rgba(24,24,27,0.18)' : 'rgba(255,255,255,0.14)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        surf.forEach(function (p, i) { i === 0 ? ctx.moveTo(p[0] * w, p[1] * h) : ctx.lineTo(p[0] * w, p[1] * h); });
+        ctx.closePath();
+        ctx.fillStyle = isLight ? '#FFFFFF' : '#161920';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = col.fill;
+        ctx.fill();
+        ctx.strokeStyle = col.stroke;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+
+        var c = polyCentroid(surf, w, h);
+        var cap = Number(tbl.capacity) || 4;
+        var seated = tbl.people_count || 0;
+        var sub = tbl.status === 'OCCUPIED'
+          ? seated + '/' + cap + ' · ' + S.fmtElapsed(tbl.elapsed_seconds || 0)
+          : tbl.status === 'NEEDS_CLEANING'
+            ? S.t('status_clean')
+            : cap + ' ' + S.t('seats_unit');
+        drawPill(ctx, c.x, c.y - 10, tbl.name, col.badge);
+
+        ctx.save();
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = isLight ? '#52525B' : '#A1A1AA';
+        ctx.textAlign = 'center';
+        ctx.fillText(sub, c.x, c.y + 15);
+        ctx.restore();
+      });
+    }
+
+    function startOverlayLoop() {
+      if (animLoopStarted) return;
+      animLoopStarted = true;
+      (function tick() {
+        if (state.tab === 'dashboard' && state.floorView === 'live' && state.showTrackers && !state.annotatedStream) {
+          drawLiveOverlay();
+        }
+        requestAnimationFrame(tick);
+      })();
+    }
+
+    /* ==============================
+       Clickable Table Popover & Reset
+    ============================== */
+    function pointInPoly(nx, ny, pts) {
+      var inside = false;
+      for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        var xi = pts[i][0], yi = pts[i][1];
+        var xj = pts[j][0], yj = pts[j][1];
+        var intersect = ((yi > ny) !== (yj > ny)) && (nx < (xj - xi) * (ny - yi) / ((yj - yi) || 1e-9) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function onStageClick(ev) {
+      var rect = videoStage.getBoundingClientRect();
+      var nx = (ev.clientX - rect.left) / rect.width;
+      var ny = (ev.clientY - rect.top) / rect.height;
+      var items = buildOverlayTables();
+      var hit = null;
+      for (var i = 0; i < items.length; i++) {
+        var poly = (items[i].surface_polygon && items[i].surface_polygon.length >= 3)
+          ? items[i].surface_polygon
+          : items[i].detection_polygon;
+        if (poly && poly.length >= 3 && pointInPoly(nx, ny, poly)) {
+          hit = items[i];
+          break;
+        }
+      }
+      if (!hit) { closePopover(); return; }
+      openPopover(hit, ev.clientX - rect.left, ev.clientY - rect.top, rect.width, rect.height);
+    }
+
+    vectorCanvas.addEventListener('click', onStageClick);
+    floorCanvas.addEventListener('click', onStageClick);
+
+    function openPopover(tbl, px, py, stageW, stageH) {
+      state.selectedPopoverTableId = tbl.id;
+      var pop = document.getElementById('tablePopover');
+      document.getElementById('pop-name').textContent = tbl.name;
+      var cap = Number(tbl.capacity) || 4;
+      var station = tbl.station || 'Main Hall';
+      document.getElementById('pop-meta').textContent = station + ' · ' + S.t('seats_ratio', { n: tbl.people_count || 0, cap: cap });
+      document.getElementById('pop-status').textContent = S.fmtElapsed(tbl.elapsed_seconds || 0) + ' — ' + describeTable(tbl);
+
+      var actions = [];
+      if (tbl.call_server_alert || tbl.alert) {
+        actions.push('<button onclick="acknowledgeAlert(\'' + S.esc(tbl.id) + '\'); closePopover();" class="lux-btn-gold flex-1 py-1.5 rounded-lg text-[11px]">' + S.esc(S.t('acknowledge_btn')) + '</button>');
+      }
+      if (tbl.status === 'NEEDS_CLEANING' || tbl.status === 'OCCUPIED') {
+        actions.push('<button onclick="markTableClean(\'' + S.esc(tbl.id) + '\'); closePopover();" class="lux-btn-ghost flex-1 py-1.5 rounded-lg text-[11px] font-semibold">' + S.esc(S.t('mark_ready')) + '</button>');
+      }
+      actions.push('<button onclick="editTableById(\'' + S.esc(tbl.id) + '\'); closePopover();" class="lux-btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">' + S.esc(S.t('edit_zone')) + '</button>');
+      document.getElementById('pop-actions').innerHTML = actions.join('');
+
+      pop.style.left = Math.max(8, Math.min(stageW - 264, px - 120)) + 'px';
+      pop.style.top = Math.max(8, Math.min(stageH - 140, py + 12)) + 'px';
+      pop.classList.remove('hidden');
+    }
+
+    window.closePopover = function () {
+      state.selectedPopoverTableId = null;
+      document.getElementById('tablePopover').classList.add('hidden');
+    };
+
+    window.setCapacityPreset = function (n) {
+      var el = document.getElementById('newTableCapacity');
+      if (el) el.value = String(n);
+    };
+
+    window.resetLiveFloor = async function () {
+      await fetch('/api/tables/reset_state', { method: 'POST' });
+      smoothBoxes = {};
+      state.activityItems = [];
+      state.dispatchCounts = { summon: 0, overdue: 0, clean: 0 };
+      renderActivityTimeline();
+      closePopover();
+    };
+
+    window.resetAnalyticsHistory = async function () {
+      if (!confirm(S.t('reset_history_confirm'))) return;
+      await fetch('/api/analytics/reset', { method: 'POST' });
+      openAnalyticsModal();
+    };
+
+    window.acknowledgeAlert = async function (id) {
+      await fetch('/api/tables/' + encodeURIComponent(id) + '/acknowledge', { method: 'POST' });
+    };
+
+    window.markTableClean = async function (id) {
+      await fetch('/api/tables/' + encodeURIComponent(id) + '/clean', { method: 'POST' });
+    };
+
+    /* ==============================
+       Dashboard Cards & Visual Activity
+    ============================== */
+    function describeTable(tbl) {
+      if (tbl.call_server_alert) return S.t('desc_call');
+      if (tbl.is_debouncing) return S.t('desc_seating');
+      if (tbl.alert) return S.t('desc_alert', { sec: Math.round(state.alertThreshold) });
+      if (tbl.status === 'OCCUPIED') return tbl.waiter_visited ? S.t('desc_occupied_waiter') : S.t('desc_occupied_wait');
+      if (tbl.status === 'NEEDS_CLEANING') return S.t('desc_clean');
+      return S.t('desc_free');
+    }
+
+    function renderDashboard() {
+      var tables = state.tables;
+      var total = tables.length;
+      var occupied = tables.filter(function (t) { return t.status === 'OCCUPIED'; }).length;
+      var guests = tables.reduce(function (a, t) { return a + (t.people_count || 0); }, 0);
+      var totalCap = tables.reduce(function (a, t) {
+        var meta = state.tableMetaById[t.id] || {};
+        return a + (Number(meta.capacity) || 4);
+      }, 0);
+      var alerts = tables.filter(function (t) { return t.alert || t.call_server_alert; }).length;
+      var clean = tables.filter(function (t) { return t.status === 'NEEDS_CLEANING'; }).length;
+
+      document.getElementById('kpi-occupancy').textContent = (total > 0 ? Math.round((occupied / total) * 100) : 0) + '%';
+      document.getElementById('kpi-occupancy-sub').textContent = S.t('kpi_occupancy_sub', { n: occupied, m: total });
+      document.getElementById('kpi-guests').textContent = String(guests);
+      document.getElementById('kpi-guests-sub').textContent = S.t('kpi_guests_sub', { n: guests, m: totalCap });
+      document.getElementById('kpi-alerts').textContent = String(alerts);
+      document.getElementById('kpi-clean').textContent = String(clean);
+
+      var container = document.getElementById('table-cards');
+      if (!tables.length) {
+        container.innerHTML =
+          '<div class="p-6 text-center rounded-2xl lux-card-elevated space-y-3">' +
+            '<div class="text-sm font-bold">' + S.esc(S.t('no_zones_title')) + '</div>' +
+            '<button onclick="setTab(\'calibration\')" class="lux-btn-gold px-4 py-2 rounded-xl text-xs">' + S.esc(S.t('config_wizard')) + '</button>' +
+          '</div>';
+        return;
+      }
+
+      container.innerHTML = tables.map(function (tbl) {
+        var meta = state.tableMetaById[tbl.id] || {};
+        var cap = Number(meta.capacity) || 4;
+        var station = meta.station || 'Main Hall';
+        var timeStr = S.fmtElapsed(tbl.elapsed_seconds || 0);
+        var pct = Math.min(100, Math.round(((tbl.elapsed_seconds || 0) / Math.max(1, state.alertThreshold)) * 100));
+
+        var accent = 'var(--sage)';
+        var badgeBg = 'var(--sage-soft)';
+        var badgeTxt = S.t('status_free');
+        if (tbl.call_server_alert) { accent = 'var(--amber)'; badgeBg = 'var(--amber-soft)'; badgeTxt = S.t('status_call'); }
+        else if (tbl.is_debouncing) { accent = 'var(--amber)'; badgeBg = 'var(--amber-soft)'; badgeTxt = S.t('status_seating'); }
+        else if (tbl.alert) { accent = 'var(--rose)'; badgeBg = 'var(--rose-soft)'; badgeTxt = S.t('status_alert'); }
+        else if (tbl.status === 'OCCUPIED') {
+          accent = tbl.waiter_visited ? 'var(--violet)' : 'var(--gold)';
+          badgeBg = tbl.waiter_visited ? 'var(--violet-soft)' : 'var(--gold-soft)';
+          badgeTxt = S.t('status_occupied');
+        } else if (tbl.status === 'NEEDS_CLEANING') {
+          accent = 'var(--copper)'; badgeBg = 'var(--copper-soft)'; badgeTxt = S.t('status_clean');
+        }
+
+        return (
+          '<div class="lux-card-elevated p-3.5 rounded-xl transition-all" style="border-left: 3px solid ' + accent + ';">' +
+            '<div class="flex justify-between items-start gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="font-bold text-sm flex items-center gap-2 flex-wrap">' +
+                  '<span class="w-2 h-2 rounded-full" style="background:' + accent + ';"></span>' +
+                  '<span>' + S.esc(tbl.name) + '</span>' +
+                  '<span class="text-[10px] font-mono-lux px-2 py-0.5 rounded-full" style="background:var(--surface); border:1px solid var(--border); color:var(--text-muted);">' + S.esc(station) + '</span>' +
+                  '<span class="text-[10px] font-mono-lux px-2 py-0.5 rounded-full" style="background:var(--surface); border:1px solid var(--border); color:var(--text-muted);">' +
+                    S.esc(S.t('seats_ratio', { n: tbl.people_count || 0, cap: cap })) +
+                  '</span>' +
+                '</div>' +
+                '<div class="text-[11px] mt-1" style="color:var(--text-muted);">' + S.esc(describeTable(tbl)) + '</div>' +
+              '</div>' +
+              '<div class="flex flex-col items-end gap-1.5 flex-shrink-0">' +
+                '<span class="px-2 py-0.5 text-[10px] font-mono-lux font-bold rounded-full" style="background:' + badgeBg + '; color:' + accent + ';">' + S.esc(badgeTxt) + '</span>' +
+                (tbl.call_server_alert || tbl.alert
+                  ? '<button onclick="acknowledgeAlert(\'' + S.esc(tbl.id) + '\')" class="lux-btn-gold px-2.5 py-1 rounded-lg text-[10px]">' + S.esc(S.t('acknowledge_btn')) + '</button>'
+                  : '') +
+                (tbl.status === 'NEEDS_CLEANING'
+                  ? '<button onclick="markTableClean(\'' + S.esc(tbl.id) + '\')" class="lux-btn-ghost px-2.5 py-1 rounded-lg text-[10px] font-semibold">' + S.esc(S.t('mark_ready')) + '</button>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+            (tbl.status === 'OCCUPIED'
+              ? '<div class="mt-2.5 pt-2 flex flex-col gap-1.5" style="border-top:1px solid var(--border);">' +
+                  '<div class="flex justify-between text-[11px] font-mono-lux">' +
+                    '<span style="color:var(--text-muted);">' + S.esc(S.t('elapsed')) + ' <b style="color:var(--text);">' + timeStr + '</b></span>' +
+                    (!tbl.waiter_visited
+                      ? '<span style="color:' + (tbl.alert ? 'var(--rose)' : 'var(--text-muted)') + ';">' + S.esc(S.t('sla_progress', { pct: pct, sec: Math.round(state.alertThreshold) })) + '</span>'
+                      : '<span style="color:var(--sage);">✓ ' + S.esc(S.t('waiter_arrived')) + '</span>') +
+                  '</div>' +
+                  (!tbl.waiter_visited
+                    ? '<div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--surface);">' +
+                        '<div class="h-full rounded-full transition-all duration-300" style="width:' + pct + '%; background:' + (tbl.alert ? 'var(--rose)' : 'var(--gold)') + ';"></div>' +
+                      '</div>'
+                    : '') +
+                '</div>'
+              : '') +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function parseActivityEvent(raw) {
+      var time = new Date().toLocaleTimeString();
+      var m = String(raw).match(/^\[([^\]]+)\]\s*([^:]+):?\s*(.*)$/);
+      var tag = m ? m[1].toUpperCase() : 'INFO';
+      var target = m ? m[2].trim() : '';
+      var detail = m ? m[3].trim() : String(raw);
+      var kind = 'info', icon = '•', titleKey = null, color = 'var(--text-muted)', bg = 'var(--surface)', waiterSent = false;
+
+      if (tag.indexOf('CALL SERVER') !== -1) {
+        kind = 'summon'; icon = '✋'; titleKey = 'act_t_call'; color = 'var(--amber)'; bg = 'var(--amber-soft)'; waiterSent = true;
+      } else if (tag.indexOf('OVERDUE') !== -1) {
+        kind = 'overdue'; icon = '⚠'; titleKey = 'act_t_overdue'; color = 'var(--rose)'; bg = 'var(--rose-soft)'; waiterSent = true;
+      } else if (tag.indexOf('VACATED') !== -1) {
+        kind = 'clean'; icon = '🧹'; titleKey = 'act_t_clean'; color = 'var(--copper)'; bg = 'var(--copper-soft)'; waiterSent = true;
+      } else if (tag.indexOf('WAITER') !== -1 || tag.indexOf('ENGAGED') !== -1) {
+        kind = 'waiter'; icon = '🤵'; titleKey = 'act_t_waiter'; color = 'var(--violet)'; bg = 'var(--violet-soft)';
+      } else if (tag.indexOf('SEATED') !== -1) {
+        kind = 'seated'; icon = '🪑'; titleKey = 'act_t_seated'; color = 'var(--sage)'; bg = 'var(--sage-soft)';
+      } else if (tag.indexOf('LATE GUEST') !== -1) {
+        kind = 'late'; icon = '➕'; titleKey = 'act_t_late'; color = 'var(--sage)'; bg = 'var(--sage-soft)';
+      } else if (tag.indexOf('CLEANED') !== -1) {
+        kind = 'cleaned'; icon = '✨'; titleKey = 'act_t_cleaned'; color = 'var(--sage)'; bg = 'var(--sage-soft)';
+      } else if (tag.indexOf('ACKNOWLEDGED') !== -1) {
+        kind = 'ack'; icon = '✓'; titleKey = 'act_t_ack'; color = 'var(--gold)'; bg = 'var(--gold-soft)';
+      } else if (tag.indexOf('RESET') !== -1) {
+        kind = 'reset'; icon = '↺'; titleKey = 'act_t_reset'; color = 'var(--text-muted)'; bg = 'var(--surface)';
+      }
+      return { time: time, kind: kind, icon: icon, titleKey: titleKey, raw: String(raw), target: target, detail: detail, color: color, bg: bg, waiterSent: waiterSent };
+    }
+
+    window.setActivityFilter = function (f) {
+      state.activityFilter = f;
+      document.getElementById('act-f-all').classList.toggle('active', f === 'all');
+      document.getElementById('act-f-waiter').classList.toggle('active', f === 'waiter');
+      renderActivityTimeline();
+    };
+
+    function renderActivityTimeline() {
+      document.getElementById('act-cnt-summon').textContent = String(state.dispatchCounts.summon);
+      document.getElementById('act-cnt-overdue').textContent = String(state.dispatchCounts.overdue);
+      document.getElementById('act-cnt-clean').textContent = String(state.dispatchCounts.clean);
+
+      var box = document.getElementById('event-log-container');
+      var items = state.activityFilter === 'waiter'
+        ? state.activityItems.filter(function (it) { return it.waiterSent; })
+        : state.activityItems;
+
+      if (!items.length) {
+        box.innerHTML = '<div class="p-3 rounded-xl lux-card-elevated text-xs" style="color:var(--text-muted);">' + S.esc(S.t('event_placeholder')) + '</div>';
+        return;
+      }
+
+      box.innerHTML = items.map(function (it) {
+        var title = it.titleKey ? S.t(it.titleKey) : it.raw;
+        var numMatch = it.detail.match(/(\d+(?:\.\d+)?)/);
+        var chip = (it.kind === 'seated' && numMatch) ? (' · ' + numMatch[1] + 'P') : ((it.kind === 'waiter' && numMatch) ? (' · ' + numMatch[1] + 's') : '');
+        return (
+          '<div class="p-2.5 rounded-xl lux-card-elevated flex items-start gap-2.5" style="border-left:3px solid ' + it.color + ';">' +
+            '<div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs flex-shrink-0" style="background:' + it.bg + '; color:' + it.color + ';">' + it.icon + '</div>' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center justify-between gap-1.5">' +
+                '<span class="font-bold text-xs truncate" style="color:var(--text);">' + S.esc(title) + '</span>' +
+                '<span class="text-[10px] font-mono-lux flex-shrink-0" style="color:var(--text-faint);">' + S.esc(it.time) + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 flex-wrap mt-1">' +
+                (it.target ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background:var(--surface); border:1px solid var(--border); color:var(--text-muted);">' + S.esc(it.target + chip) + '</span>' : '') +
+                (it.waiterSent ? '<span class="text-[9px] font-mono-lux font-bold px-1.5 py-0.5 rounded-full" style="background:' + it.bg + '; color:' + it.color + ';">' + S.esc(S.t('act_badge_waiter_app')) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function appendEventLog(text) {
+      var ev = parseActivityEvent(text);
+      if (ev.kind === 'summon') state.dispatchCounts.summon += 1;
+      else if (ev.kind === 'overdue') state.dispatchCounts.overdue += 1;
+      else if (ev.kind === 'clean') state.dispatchCounts.clean += 1;
+      state.activityItems.unshift(ev);
+      if (state.activityItems.length > 80) state.activityItems.length = 80;
+      renderActivityTimeline();
+    }
+
+    window.setSideTab = function (tab) {
+      document.getElementById('sidecontent-tables').classList.toggle('hidden', tab !== 'tables');
+      document.getElementById('sidecontent-events').classList.toggle('hidden', tab !== 'events');
+      document.getElementById('sidetab-tables').classList.toggle('active', tab === 'tables');
+      document.getElementById('sidetab-events').classList.toggle('active', tab === 'events');
+    };
+
+    /* ==============================
+       Navigation Tabs
+    ============================== */
+    window.setTab = function (tab) {
+      state.tab = tab;
+      document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('view-calibration').classList.toggle('hidden', tab !== 'calibration');
+      document.getElementById('side-dash').classList.toggle('active', tab === 'dashboard');
+      document.getElementById('side-calib').classList.toggle('active', tab === 'calibration');
+      if (tab === 'calibration') initCalibration();
+      else setTimeout(fitStage, 40);
+    };
+
+    /* ==============================
+       1-Step Smart Calibration + Vertex Dragging
+    ============================== */
+    var calibViewport = document.getElementById('calibViewport');
+    var calibCanvas = document.getElementById('calibCanvas');
+    var cctx = calibCanvas.getContext('2d');
+    var snapshotImg = new Image();
+    var calibZoom = 1.0;
+    var selectedColor = PALETTE[0];
+    var editingIdx = null;
+    var editLayer = 'surface';
+    var surfPts = [];
+    var detPts = [];
+    var waitPts = [];
+    var draggingVertex = null;
+    var autoRingTimer = null;
+
+    function renderPalette() {
+      document.getElementById('color-palette-picker').innerHTML = PALETTE.map(function (c) {
+        var active = c === selectedColor;
+        return '<button type="button" onclick="selectCalibColor(\'' + c + '\')" class="w-6 h-6 rounded-full cursor-pointer transition-transform ' + (active ? 'scale-110' : '') + '" style="background:' + c + '; border:2px solid ' + (active ? 'var(--text)' : 'transparent') + ';"></button>';
+      }).join('');
+    }
+    window.selectCalibColor = function (c) { selectedColor = c; renderPalette(); drawCalib(); };
+
+    window.setEditLayer = function (layer) {
+      editLayer = layer;
+      ['surface', 'detection', 'waiter'].forEach(function (l) {
+        document.getElementById('layer-' + l).classList.toggle('active', l === layer);
+      });
+      drawCalib();
+    };
+
+    function getActiveLayerPts() {
+      if (editLayer === 'detection') return detPts;
+      if (editLayer === 'waiter') return waitPts;
+      return surfPts;
+    }
+
+    async function initCalibration() {
+      try {
+        var res = await fetch('/api/tables');
+        state.configuredTables = await res.json();
+        rebuildMetaMap();
+      } catch (e) {}
+      renderPalette();
+      renderConfigList();
+      refreshSnapshot();
+    }
+
+    window.refreshSnapshot = function () {
+      snapshotImg.src = '/api/snapshot?t=' + Date.now();
+      snapshotImg.onload = fitCalibCanvas;
+    };
+
+    function fitCalibCanvas() {
+      if (!snapshotImg.width || !calibViewport) return;
+      var pad = 20;
+      var availW = Math.max(240, calibViewport.clientWidth - pad);
+      var availH = Math.max(180, calibViewport.clientHeight - pad);
+      var fit = Math.min(availW / snapshotImg.width, availH / snapshotImg.height);
+      calibCanvas.width = snapshotImg.width;
+      calibCanvas.height = snapshotImg.height;
+      calibCanvas.style.width = Math.floor(snapshotImg.width * fit * calibZoom) + 'px';
+      calibCanvas.style.height = Math.floor(snapshotImg.height * fit * calibZoom) + 'px';
+      document.getElementById('zoom-text').textContent = Math.round(calibZoom * 100) + '%';
+      drawCalib();
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(fitCalibCanvas).observe(calibViewport);
+    }
+
+    window.changeZoom = function (d) { calibZoom = Math.max(0.5, Math.min(3.5, calibZoom + d)); fitCalibCanvas(); };
+    window.resetZoom = function () { calibZoom = 1.0; fitCalibCanvas(); };
+
+    window.onRingSliderChange = function () {
+      document.getElementById('seating-pad-val').textContent = parseFloat(document.getElementById('seatingPadSlider').value).toFixed(2);
+      document.getElementById('waiter-pad-val').textContent = parseFloat(document.getElementById('waiterPadSlider').value).toFixed(2);
+      scheduleAutoRings();
+    };
+
+    function scheduleAutoRings() {
+      if (surfPts.length < 3) return;
+      clearTimeout(autoRingTimer);
+      autoRingTimer = setTimeout(computeAutoRings, 80);
+    }
+
+    async function computeAutoRings() {
+      if (surfPts.length < 3) return;
+      try {
+        var res = await fetch('/api/tables/auto_rings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            surface_polygon: surfPts,
+            seating_pad: parseFloat(document.getElementById('seatingPadSlider').value),
+            waiter_pad: parseFloat(document.getElementById('waiterPadSlider').value)
+          })
+        });
+        if (res.ok) {
+          var rings = await res.json();
+          detPts = rings.detection_polygon || [];
+          waitPts = rings.waiter_polygon || [];
+          drawCalib();
+        }
+      } catch (e) {}
+    }
+
+    function canvasNormCoords(ev) {
+      var rect = calibCanvas.getBoundingClientRect();
+      return [
+        Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)),
+        Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height)),
+        rect.width,
+        rect.height
+      ];
+    }
+
+    function findNearVertex(nx, ny, rectW, rectH) {
+      var layers = [
+        { name: editLayer, pts: getActiveLayerPts() },
+        { name: 'surface', pts: surfPts }
+      ];
+      for (var l = 0; l < layers.length; l++) {
+        var pts = layers[l].pts;
+        for (var i = 0; i < pts.length; i++) {
+          var dx = (pts[i][0] - nx) * rectW;
+          var dy = (pts[i][1] - ny) * rectH;
+          if ((dx * dx + dy * dy) <= 144) return { layer: layers[l].name, idx: i };
+        }
+      }
+      return null;
+    }
+
+    calibCanvas.addEventListener('mousedown', function (ev) {
+      if (ev.button !== 0) return;
+      var c = canvasNormCoords(ev);
+      var hit = findNearVertex(c[0], c[1], c[2], c[3]);
+      if (hit) {
+        draggingVertex = hit;
+        calibCanvas.style.cursor = 'grabbing';
+        return;
+      }
+      getActiveLayerPts().push([c[0], c[1]]);
+      drawCalib();
+      if (editLayer === 'surface') scheduleAutoRings();
+    });
+
+    calibCanvas.addEventListener('mousemove', function (ev) {
+      var c = canvasNormCoords(ev);
+      if (draggingVertex) {
+        var arr = draggingVertex.layer === 'detection' ? detPts : draggingVertex.layer === 'waiter' ? waitPts : surfPts;
+        arr[draggingVertex.idx] = [c[0], c[1]];
+        drawCalib();
+        return;
+      }
+      var hit = findNearVertex(c[0], c[1], c[2], c[3]);
+      calibCanvas.style.cursor = hit ? 'grab' : 'crosshair';
+    });
+
+    window.addEventListener('mouseup', function () {
+      if (draggingVertex) {
+        var layer = draggingVertex.layer;
+        draggingVertex = null;
+        calibCanvas.style.cursor = 'crosshair';
+        if (layer === 'surface') scheduleAutoRings();
+      }
+    });
+
+    window.undoLastPoint = function () {
+      getActiveLayerPts().pop();
+      drawCalib();
+      if (editLayer === 'surface') scheduleAutoRings();
+    };
+
+    window.resetCurrentPoly = function () {
+      surfPts = [];
+      detPts = [];
+      waitPts = [];
+      setEditLayer('surface');
+      drawCalib();
+    };
+
+    function drawCalibPoly(pts, stroke, fill, dashed, showHandles) {
+      if (!pts || !pts.length) return;
+      cctx.save();
+      cctx.beginPath();
+      pts.forEach(function (p, i) {
+        var px = p[0] * calibCanvas.width, py = p[1] * calibCanvas.height;
+        if (i === 0) cctx.moveTo(px, py);
+        else cctx.lineTo(px, py);
+      });
+      if (pts.length >= 3) cctx.closePath();
+      if (fill && pts.length >= 3) { cctx.fillStyle = fill; cctx.fill(); }
+      if (dashed) cctx.setLineDash([7, 5]);
+      cctx.strokeStyle = stroke;
+      cctx.lineWidth = 2.4;
+      cctx.stroke();
+      cctx.setLineDash([]);
+
+      if (showHandles) {
+        pts.forEach(function (p) {
+          cctx.beginPath();
+          cctx.arc(p[0] * calibCanvas.width, p[1] * calibCanvas.height, 5.5, 0, Math.PI * 2);
+          cctx.fillStyle = '#FFFFFF';
+          cctx.fill();
+          cctx.strokeStyle = stroke;
+          cctx.lineWidth = 2;
+          cctx.stroke();
+        });
+      }
+      cctx.restore();
+    }
+
+    function drawCalib() {
+      cctx.clearRect(0, 0, calibCanvas.width, calibCanvas.height);
+      if (snapshotImg.src && snapshotImg.complete) {
+        cctx.drawImage(snapshotImg, 0, 0, calibCanvas.width, calibCanvas.height);
+      }
+      state.configuredTables.forEach(function (t, idx) {
+        if (idx === editingIdx) return;
+        var col = t.color || '#D4AF37';
+        drawCalibPoly(t.waiter_polygon, 'rgba(167,139,250,0.45)', null, true, false);
+        drawCalibPoly(t.detection_polygon, 'rgba(52,211,153,0.55)', null, true, false);
+        drawCalibPoly(t.surface_polygon || t.detection_polygon, col, col + '33', false, false);
+      });
+
+      drawCalibPoly(waitPts, '#A78BFA', null, true, editLayer === 'waiter');
+      drawCalibPoly(detPts, '#34D399', null, true, editLayer === 'detection');
+      drawCalibPoly(surfPts, selectedColor, selectedColor + '40', false, editLayer === 'surface');
+    }
+
+    window.finishTable = async function () {
+      if (surfPts.length < 3) {
+        alert(S.t('alert_min_points'));
+        return;
+      }
+      if (detPts.length < 3 || waitPts.length < 3) await computeAutoRings();
+
+      var name = document.getElementById('newTableName').value.trim() || ('Table ' + (state.configuredTables.length + 1));
+      var station = document.getElementById('newTableStation').value.trim() || 'Main Hall';
+      var capacity = Math.max(1, parseInt(document.getElementById('newTableCapacity').value || '4', 10));
+
+      var item = {
+        id: editingIdx !== null && state.configuredTables[editingIdx] ? state.configuredTables[editingIdx].id : ('T' + Date.now()),
+        name: name,
+        color: selectedColor,
+        station: station,
+        capacity: capacity,
+        surface_polygon: surfPts,
+        detection_polygon: detPts.length >= 3 ? detPts : surfPts,
+        waiter_polygon: waitPts.length >= 3 ? waitPts : (detPts.length >= 3 ? detPts : surfPts)
+      };
+
+      if (editingIdx !== null) state.configuredTables[editingIdx] = item;
+      else state.configuredTables.push(item);
+
+      cancelEdit();
+      await saveAllPolygons(false);
+    };
+
+    window.editTable = function (idx) {
+      var tbl = state.configuredTables[idx];
+      if (!tbl) return;
+      editingIdx = idx;
+      surfPts = (tbl.surface_polygon || tbl.detection_polygon || []).map(function (p) { return [p[0], p[1]]; });
+      detPts = (tbl.detection_polygon || []).map(function (p) { return [p[0], p[1]]; });
+      waitPts = (tbl.waiter_polygon || []).map(function (p) { return [p[0], p[1]]; });
+      document.getElementById('newTableName').value = tbl.name || '';
+      document.getElementById('newTableStation').value = tbl.station || 'Main Hall';
+      document.getElementById('newTableCapacity').value = tbl.capacity || 4;
+      selectedColor = tbl.color || PALETTE[0];
+      renderPalette();
+      document.getElementById('edit-banner-text').textContent = tbl.name;
+      document.getElementById('edit-banner').classList.remove('hidden');
+      document.getElementById('save-table-btn').textContent = S.t('update_table');
+      renderConfigList();
+      drawCalib();
+    };
+
+    window.editTableById = function (id) {
+      setTab('calibration');
+      setTimeout(function () {
+        var idx = state.configuredTables.findIndex(function (t) { return t.id === id; });
+        if (idx >= 0) editTable(idx);
+      }, 220);
+    };
+
+    window.cancelEdit = function () {
+      editingIdx = null;
+      surfPts = [];
+      detPts = [];
+      waitPts = [];
+      document.getElementById('newTableName').value = '';
+      document.getElementById('edit-banner').classList.add('hidden');
+      document.getElementById('save-table-btn').textContent = S.t('save_table');
+      setEditLayer('surface');
+      renderConfigList();
+      drawCalib();
+    };
+
+    window.deleteTable = async function (idx) {
+      state.configuredTables.splice(idx, 1);
+      if (editingIdx === idx) cancelEdit();
+      renderConfigList();
+      drawCalib();
+      await saveAllPolygons(false);
+    };
+
+    function renderConfigList() {
+      document.getElementById('zone-count-chip').textContent = S.t('tables_count', { n: state.configuredTables.length });
+      document.getElementById('configuredList').innerHTML = state.configuredTables.map(function (t, idx) {
+        return (
+          '<li class="flex justify-between items-center p-3 rounded-xl lux-card-elevated">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<span class="w-3 h-3 rounded-full flex-shrink-0" style="background:' + S.esc(t.color || '#D4AF37') + ';"></span>' +
+              '<div class="min-w-0">' +
+                '<div class="font-bold truncate">' + S.esc(t.name) + '</div>' +
+                '<div class="text-[10px] font-mono-lux" style="color:var(--text-muted);">' + S.esc(t.station || 'Main Hall') + ' · ' + (t.capacity || 4) + ' ' + S.esc(S.t('seats_unit')) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex gap-1">' +
+              '<button onclick="editTable(' + idx + ')" class="lux-btn-ghost px-2 py-1 rounded-lg text-[10px]">✎</button>' +
+              '<button onclick="deleteTable(' + idx + ')" class="lux-btn-ghost px-2 py-1 rounded-lg text-[10px]" style="color:var(--rose);">✕</button>' +
+            '</div>' +
+          '</li>'
+        );
+      }).join('');
+    }
+
+    window.saveAllPolygons = async function (goBack) {
+      rebuildMetaMap();
+      await fetch('/api/tables', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state.configuredTables)
+      });
+      if (goBack) setTab('dashboard');
+    };
+
+    /* ==============================
+       Settings + Diagnostics + QR
+    ============================== */
+    window.selectPreset = function (name) {
+      state.selectedPreset = name;
+      document.querySelectorAll('.preset-card').forEach(function (el) {
+        var active = el.getAttribute('data-preset') === name;
+        el.style.borderColor = active ? 'var(--gold)' : 'var(--border)';
+        el.style.background = active ? 'var(--gold-soft)' : 'var(--surface-elevated)';
+      });
+    };
+
+    function renderWaiterQR() {
+      var box = document.getElementById('waiter-qr-box');
+      var waiterUrl = location.origin + '/waiter';
+      if (typeof qrcode === 'function') {
+        try {
+          var qr = qrcode(0, 'M');
+          qr.addData(waiterUrl);
+          qr.make();
+          box.innerHTML = qr.createSvgTag({ cellSize: 2, margin: 1 });
+          var svg = box.querySelector('svg');
+          if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; }
+          return;
+        } catch (e) {}
+      }
+      box.innerHTML = '<span class="text-[9px] font-mono-lux text-black font-bold">/waiter</span>';
+    }
+
+    window.copyWaiterUrl = function () {
+      var url = location.origin + '/waiter';
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+    };
+
+    async function loadDiagnosticsLists() {
+      try {
+        var [mRes, cmRes, vRes, cvRes] = await Promise.all([
+          fetch('/api/models'), fetch('/api/model'), fetch('/api/videos'), fetch('/api/video_source')
+        ]);
+        var models = (await mRes.json()).models || [];
+        var curModel = (await cmRes.json()).current_model;
+        var videos = (await vRes.json()).videos || [];
+        var curVideo = (await cvRes.json()).current_video;
+
+        var mSel = document.getElementById('diag-model-dropdown');
+        mSel.innerHTML = models.map(function (m) {
+          return '<option value="' + S.esc(m.name) + '">' + S.esc(m.name) + ' (' + m.size_mb + ' MB)</option>';
+        }).join('');
+        if (curModel) mSel.value = curModel;
+
+        var vSel = document.getElementById('diag-video-dropdown');
+        vSel.innerHTML = videos.map(function (v) {
+          return '<option value="' + S.esc(v.name) + '">' + S.esc(v.name === 'android_ip_cam' ? S.t('android_cam_label') : v.name) + '</option>';
+        }).join('');
+        if (curVideo) vSel.value = curVideo;
+      } catch (e) {}
+    }
+
+    window.onModelChange = async function (name) {
+      await fetch('/api/model', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model_name: name }) });
+    };
+
+    window.connectAndroidCamera = async function () {
+      var ipIn = document.getElementById('androidIpInput');
+      var url = ipIn ? ipIn.value.trim() : state.androidCamUrl;
+      if (!url) return;
+      state.androidCamUrl = url;
+      document.getElementById('videoDropdownMenu').classList.add('hidden');
+      await onVideoSourceChange('android_ip_cam', url);
+    };
+
+    window.onVideoSourceChange = async function (name, streamUrl) {
+      var body = { video_name: name };
+      if (streamUrl) body.stream_url = streamUrl;
+      else if (name === 'android_ip_cam') body.stream_url = state.androidCamUrl;
+      var res = await fetch('/api/video_source', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (res.ok) {
+        state.currentVideo = name;
+        smoothBoxes = {};
+        syncVideoPickerLabel();
+        renderVideoDropdown();
+        liveStream.src = (state.annotatedStream ? '/video_feed?t=' : '/video_feed?raw=1&t=') + Date.now();
+        var diagSel = document.getElementById('diag-video-dropdown');
+        if (diagSel) diagSel.value = name;
+      }
+    };
+
+    window.openSettingsModal = async function (openDiag) {
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('diag-drawer').open = !!openDiag;
+      renderWaiterQR();
+      loadDiagnosticsLists();
+
+      try {
+        var s = await (await fetch('/api/settings')).json();
+        selectPreset(s.venue_preset || 'bistro');
+        document.getElementById('setting-alert-threshold').value = s.alert_threshold_sec || 90;
+        document.getElementById('sla-val').textContent = String(Math.round(s.alert_threshold_sec || 90));
+        document.getElementById('setting-show-boxes-lux').checked = state.showTrackers;
+        document.getElementById('setting-gesture-enabled').checked = !!s.gesture_enabled;
+        document.getElementById('setting-privacy-blur').checked = !!s.privacy_blur;
+        document.getElementById('setting-n8n-url').value = s.n8n_webhook_url || '';
+        document.getElementById('setting-waiter-mode').value = s.waiter_detection_mode || 'ai_model';
+        document.getElementById('setting-tracker').value = s.tracker || 'botsort.yaml';
+        document.getElementById('setting-conf').value = s.conf || 0.25;
+        document.getElementById('conf-val').textContent = parseFloat(s.conf || 0.25).toFixed(2);
+        document.getElementById('setting-iou').value = s.iou || 0.50;
+        document.getElementById('iou-val').textContent = parseFloat(s.iou || 0.50).toFixed(2);
+        document.getElementById('setting-show-trails').checked = !!s.show_trails;
+        document.getElementById('diag-annotated-stream').checked = state.annotatedStream;
+      } catch (e) {}
+    };
+
+    window.closeSettingsModal = function () {
+      document.getElementById('settings-modal').classList.add('hidden');
+    };
+
+    window.testN8nWebhook = async function () {
+      var st = document.getElementById('n8n-test-status');
+      st.textContent = '...';
+      try {
+        var res = await fetch('/api/test_webhook', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ webhook_url: document.getElementById('setting-n8n-url').value.trim() })
+        });
+        var d = await res.json();
+        st.textContent = d.success ? '✓ ' + d.message : '⚠ ' + d.message;
+        st.style.color = d.success ? 'var(--sage)' : 'var(--amber)';
+      } catch (e) { st.textContent = '✗ ' + e.message; }
+    };
+
+    window.saveSettingsForm = async function () {
+      state.showTrackers = document.getElementById('setting-show-boxes-lux').checked;
+      localStorage.setItem('saloon_trackers', state.showTrackers ? 'true' : 'false');
+      syncTrackersUi();
+      drawLiveOverlay();
+
+      var payload = {
+        venue_preset: state.selectedPreset,
+        alert_threshold_sec: parseFloat(document.getElementById('setting-alert-threshold').value),
+        gesture_enabled: document.getElementById('setting-gesture-enabled').checked,
+        privacy_blur: document.getElementById('setting-privacy-blur').checked,
+        n8n_webhook_url: document.getElementById('setting-n8n-url').value.trim(),
+        advanced: {
+          waiter_detection_mode: document.getElementById('setting-waiter-mode').value,
+          tracker: document.getElementById('setting-tracker').value,
+          conf: parseFloat(document.getElementById('setting-conf').value),
+          iou: parseFloat(document.getElementById('setting-iou').value),
+          show_trails: document.getElementById('setting-show-trails').checked
+        }
+      };
+      var res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        state.privacyBlur = payload.privacy_blur;
+        state.alertThreshold = payload.alert_threshold_sec;
+        syncPrivacyUi();
+        document.getElementById('preset-pill').textContent = state.selectedPreset.replace('_', ' ').toUpperCase();
+        closeSettingsModal();
+      }
+    };
+
+    /* ==============================
+       Real SQLite Analytics Modal
+    ============================== */
+    window.openAnalyticsModal = async function () {
+      document.getElementById('analytics-modal').classList.remove('hidden');
+      try {
+        var d = await (await fetch('/api/analytics')).json();
+        document.getElementById('stat-sessions').textContent = String(d.total_sessions || 0);
+        document.getElementById('stat-stay').textContent = (d.avg_stay_minutes || 0) + ' min';
+        document.getElementById('stat-waiter-delay').textContent = (d.avg_waiter_delay_sec || 0) + 's';
+        document.getElementById('stat-reset-delay').textContent = (d.avg_reset_delay_sec || 0) + 's';
+        document.getElementById('stat-utilization').textContent = (d.seat_utilization_pct || 0) + '%';
+        document.getElementById('stat-sla').textContent = (d.sla_compliance_rate != null ? d.sla_compliance_rate : 100) + '%';
+        document.getElementById('stat-peak-window').textContent = d.peak_window || 'N/A';
+
+        var stats = d.hourly_stats || {};
+        var entries = Object.entries(stats);
+        var active = entries.filter(function (kv) { return kv[1] > 0; });
+        var display = active.length ? entries.slice(Math.max(0, entries.findIndex(function (k) { return k[1] > 0; }) - 1), entries.length) : entries.slice(10, 24);
+        var maxVal = Math.max(1, Math.max.apply(null, display.map(function (kv) { return kv[1]; })));
+
+        document.getElementById('analytics-vertical-bars').innerHTML = display.map(function (kv) {
+          var h = Math.round((kv[1] / maxVal) * 100);
+          var isPeak = kv[1] > 0 && kv[1] >= maxVal * 0.8;
+          return (
+            '<div class="flex-1 flex flex-col items-center justify-end h-full gap-1 group">' +
+              '<span class="text-[9px] font-mono-lux opacity-0 group-hover:opacity-100 transition-opacity" style="color:var(--text);">' + kv[1] + '</span>' +
+              '<div class="w-full rounded-t transition-all duration-300" style="height:' + Math.max(4, h) + '%; background:' + (isPeak ? 'var(--gold)' : 'var(--border-strong)') + ';"></div>' +
+              '<span class="text-[9px] font-mono-lux" style="color:var(--text-faint);">' + kv[0].slice(0, 2) + '</span>' +
+            '</div>'
+          );
+        }).join('');
+      } catch (e) {}
+    };
+
+    window.toggleAnalyticsModal = function (show) {
+      document.getElementById('analytics-modal').classList.toggle('hidden', !show);
+    };
+
+    /* ==============================
+       Boot & WebSocket Sync
+    ============================== */
+    function rebuildMetaMap() {
+      var map = {};
+      state.configuredTables.forEach(function (t) { map[t.id] = t; });
+      if (state.overlay && Array.isArray(state.overlay.table_polygons)) {
+        state.overlay.table_polygons.forEach(function (t) { map[t.id] = t; });
+      }
+      state.tableMetaById = map;
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+        openSettingsModal(true);
+      }
+    });
+
+    async function bootstrap() {
+      S.applyI18n();
+      syncThemeIcon();
+      syncLangLabel();
+      syncTrackersUi();
+      syncPrivacyUi();
+      fitStage();
+      startOverlayLoop();
+      loadVideoPicker();
+
+      try {
+        var [tRes, sRes] = await Promise.all([fetch('/api/tables'), fetch('/api/settings')]);
+        state.configuredTables = await tRes.json();
+        var s = await sRes.json();
+        state.privacyBlur = !!s.privacy_blur;
+        state.selectedPreset = s.venue_preset || 'bistro';
+        state.alertThreshold = s.alert_threshold_sec || 90;
+        syncPrivacyUi();
+        document.getElementById('preset-pill').textContent = state.selectedPreset.replace('_', ' ').toUpperCase();
+        rebuildMetaMap();
+      } catch (e) {}
+
+      S.connectWS(function (data) {
+        state.tables = data.tables || [];
+        if (data.alert_threshold) state.alertThreshold = data.alert_threshold;
+        if (data.overlay) state.overlay = data.overlay;
+        rebuildMetaMap();
+
+        state.fps = data.fps || 0;
+        state.frameMs = data.frame_ms || 0;
+        state.device = data.device || '';
+        document.getElementById('diag-telemetry').textContent = Math.round(state.fps) + ' fps · ' + Math.round(state.frameMs) + ' ms · ' + state.device;
+
+        var nxt = data.next_free_table;
+        if (nxt) {
+          document.getElementById('kpi-next-table').textContent = nxt.name;
+          document.getElementById('kpi-next-timer').textContent = S.fmtElapsed(nxt.elapsed_seconds || 0);
+        } else {
+          document.getElementById('kpi-next-table').textContent = S.t('kpi_next_none');
+          document.getElementById('kpi-next-timer').textContent = '--:--';
+        }
+
+        if (Array.isArray(data.events) && data.events.length) {
+          data.events.forEach(appendEventLog);
+        }
+
+        renderDashboard();
+        drawLiveOverlay();
+        drawFloorplan();
+      }, function (connState) {
+        var dot = document.getElementById('ws-status-dot');
+        if (dot) dot.style.background = connState === 'live' ? 'var(--sage)' : connState === 'connecting' ? 'var(--amber)' : 'var(--rose)';
+      });
+    }
+
+    bootstrap();
+  })();
+  </script>
+</body>
+</html>

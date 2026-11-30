@@ -1,0 +1,158 @@
+{
+  "name": "Saloon AI - Patron Alert & Telegram Dispatcher",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "saloon-alert",
+        "options": {}
+      },
+      "id": "8c1fbb32-e910-4a35-a524-713e4067a23b",
+      "name": "Saloon Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        0
+      ],
+      "webhookId": "saloon-alert-live-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = [];\nfor (const item of $input.all()) {\n  const binary = {};\n  const data = item.json.body || item.json;\n  \n  // Convert base64 table crop to native n8n binary data\n  if (data.crop_image_base64 && data.crop_image_base64.length > 50) {\n    binary.crop = await this.helpers.prepareBinaryData(\n      Buffer.from(data.crop_image_base64, 'base64'),\n      'crop.jpg',\n      'image/jpeg'\n    );\n  }\n  \n  // Convert base64 full camera frame to native n8n binary data\n  if (data.full_image_base64 && data.full_image_base64.length > 50) {\n    binary.full = await this.helpers.prepareBinaryData(\n      Buffer.from(data.full_image_base64, 'base64'),\n      'full.jpg',\n      'image/jpeg'\n    );\n  }\n  \n  items.push({\n    json: data,\n    binary: Object.keys(binary).length > 0 ? binary : undefined\n  });\n}\nreturn items;"
+      },
+      "id": "89b32d7c-2bea-425b-abdc-d30b21f39060",
+      "name": "Extract Base64 Images",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ Boolean($binary && $binary.crop) }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "98c98fe6-4e7b-4464-a7cd-c75bf60ac53d",
+      "name": "Has Table Snapshot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "=6037293821",
+        "binaryData": true,
+        "binaryPropertyName": "crop",
+        "additionalFields": {
+          "caption": "={{ $json.message }}\n\n📍 Table:  {{ $json.table_name }}\n⏱️ Elapsed:  {{ $json.elapsed_seconds }}s\n🕒 Time:  {{ $json.timestamp }}"
+        }
+      },
+      "id": "bc34b787-c0ce-45b3-a7a2-0a6503111828",
+      "name": "Telegram Send Photo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        -128
+      ],
+      "webhookId": "607a86f1-913e-478b-8f17-6b4b371f2a8e",
+      "credentials": {
+        "telegramApi": {
+          "id": "esE6iKBL1vxUpWXU",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=6037293821",
+        "text": "={{ $json.message }}\n\n📍 Table: {{ $json.table_name }}\n👥 Guests: {{ $json.people_count }}\n⏱️ Elapsed: {{ $json.elapsed_seconds }}s\n🕒 Time: {{ $json.timestamp }}",
+        "additionalFields": {}
+      },
+      "id": "3ebc0881-e6ec-4700-bf3a-4740804efe68",
+      "name": "Telegram Send Text (Fallback)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        128
+      ],
+      "webhookId": "289f83c6-a358-41c4-a96c-d6bd1c379ab4",
+      "credentials": {
+        "telegramApi": {
+          "id": "esE6iKBL1vxUpWXU",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Saloon Alert Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Base64 Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Base64 Images": {
+      "main": [
+        [
+          {
+            "node": "Has Table Snapshot?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Table Snapshot?": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram Send Text (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "530c1dc2-2e5b-4a82-8078-50402922a867",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2e3e43a78a905c32834efdb6087ea9ff67180ba02b80419e3a87c3dc9cfa1cb6"
+  },
+  "nodeGroups": [],
+  "id": "hzd2mH7GgwDdOZmK",
+  "tags": []
+}

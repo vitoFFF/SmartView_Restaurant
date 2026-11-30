@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+artifacts/
+models/
+videos/
+history/
+backend/fonts/
+setup_workspace.py
+project_snapshot.txt
+*.pt
+*.mp4
+*.ttf

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ka" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23D4AF37%22/><text x=%2216%22 y=%2222%22 font-size=%2218%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230B0C0E%22>S</text></svg>">
+  <title>Smart View — Waiter Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/luxury.css">
+  <script src="/assets/shared.js"></script>
+  <style>
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .pulse-gold { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); animation: pGold 1.8s infinite; }
+    .pulse-rose { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.35); animation: pRose 1.8s infinite; }
+    @keyframes pGold { 70% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
+    @keyframes pRose { 70% { box-shadow: 0 0 0 8px rgba(251,113,133,0); } 100% { box-shadow: 0 0 0 0 rgba(251,113,133,0); } }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <div class="lux-ambient"></div>
+
+  <header class="app-header">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm" style="background:linear-gradient(135deg, var(--gold), var(--gold-bright)); color:#0B0C0E;">S</div>
+        <div>
+          <div class="font-extrabold text-sm tracking-tight">SMART <span style="color:var(--gold);">VIEW</span></div>
+          <div class="text-[10px] font-mono-lux" style="color:var(--text-muted);" data-i18n="app_title"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="connPill" class="px-2.5 py-1.5 rounded-full text-[10px] font-mono-lux font-bold flex items-center gap-1.5" style="background:var(--surface-elevated); border:1px solid var(--border); color:var(--amber);">
+          <span id="connDot" class="w-2 h-2 rounded-full" style="background:var(--amber);"></span>
+          <span id="connText">...</span>
+        </span>
+        <button onclick="handleWaiterLang()" id="langBtn" class="lux-btn-ghost px-2.5 py-1.5 rounded-xl text-[11px] font-mono-lux font-bold">GE</button>
+        <button onclick="handleWaiterTheme()" id="themeBtn" class="lux-btn-ghost p-2 rounded-xl"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-xl mx-auto p-4 space-y-4">
+
+    <!-- Dynamic Station Filter -->
+    <section class="lux-card p-3.5 rounded-2xl flex items-center gap-3">
+      <label for="stationFilter" class="text-[11px] font-bold uppercase tracking-wider whitespace-nowrap" style="color:var(--gold);" data-i18n="station_label"></label>
+      <select id="stationFilter" class="lux-input flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"></select>
+    </section>
+
+    <!-- Live Counters -->
+    <section class="grid grid-cols-4 gap-2">
+      <div class="lux-card p-3 rounded-2xl text-center">
+        <div class="text-xl font-extrabold font-mono-lux" style="color:var(--amber);" id="statSummons">0</div>
+        <div class="text-[9px] font-mono-lux uppercase mt-1" style="color:var(--text-muted);" data-i18n="status_call"></div>
+      </div>
+      <div class="lux-card p-3 rounded-2xl text-center">
+        <div class="text-xl font-extrabold font-mono-lux" style="color:var(--rose);" id="statOverdue">0</div>
+        <div class="text-[9px] font-mono-lux uppercase mt-1" style="color:var(--text-muted);">SLA</div>
+      </div>
+      <div class="lux-card p-3 rounded-2xl text-center">
+        <div class="text-xl font-extrabold font-mono-lux" style="color:var(--copper);" id="statResets">0</div>
+        <div class="text-[9px] font-mono-lux uppercase mt-1" style="color:var(--text-muted);" data-i18n="kpi_clean"></div>
+      </div>
+      <div class="lux-card p-3 rounded-2xl text-center">
+        <div class="text-xl font-extrabold font-mono-lux" style="color:var(--gold);" id="statOccupied">0</div>
+        <div class="text-[9px] font-mono-lux uppercase mt-1" style="color:var(--text-muted);" data-i18n="status_occupied"></div>
+      </div>
+    </section>
+
+    <!-- Priority Action Feed -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="feed_title"></span>
+        <span class="text-[10px] font-mono-lux" style="color:var(--text-faint);" id="feedCount">0</span>
+      </div>
+      <div id="feedList" class="space-y-3"></div>
+    </section>
+
+    <!-- Floor Overview -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="overview_title"></span>
+        <span class="text-[10px] font-mono-lux" style="color:var(--text-faint);" id="overviewCount">0</span>
+      </div>
+      <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- Recent Events -->
+    <section class="space-y-2">
+      <div class="text-[11px] font-bold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="events_title"></div>
+      <div id="eventsList" class="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar"></div>
+    </section>
+  </main>
+
+  <!-- Sound Unlock Banner -->
+  <div id="audioBanner" class="fixed left-3 right-3 bottom-3 z-50 max-w-xl mx-auto">
+    <div class="lux-card p-3 rounded-2xl flex items-center justify-between gap-3" style="border-color: rgba(212,175,55,0.4);">
+      <div class="text-xs">
+        <div class="font-bold" data-i18n="sound_title"></div>
+        <div class="text-[11px]" style="color:var(--text-muted);" data-i18n="sound_sub"></div>
+      </div>
+      <button onclick="unlockAudio()" class="lux-btn-gold px-4 py-2 rounded-xl text-xs whitespace-nowrap" data-i18n="sound_enable"></button>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 w-[90vw] max-w-sm space-y-2 pointer-events-none"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var S = window.Saloon;
+    var state = {
+      station: localStorage.getItem('saloon_station') || 'all',
+      stations: [],
+      tables: [],
+      metaById: {},
+      events: [],
+      alertThreshold: 90,
+      claimed: {},
+      expandedPreview: {},
+      prevSummons: {},
+      prevOverdue: {},
+      initialized: false
+    };
+
+    var audioCtx = null;
+    var audioReady = false;
+
+    window.unlockAudio = function () {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { document.getElementById('audioBanner').classList.add('hidden'); return; }
+      if (!audioCtx) audioCtx = new AC();
+      audioCtx.resume().then(function () {
+        audioReady = true;
+        document.getElementById('audioBanner').classList.add('hidden');
+      }).catch(function () {});
+    };
+
+    function chime() {
+      if (!audioCtx || !audioReady || audioCtx.state !== 'running') return;
+      var now = audioCtx.currentTime;
+      [[880, 0, 0.14], [659, 0.15, 0.28]].forEach(function (cfg) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(cfg[0], now + cfg[1]);
+        g.gain.setValueAtTime(0.0001, now + cfg[1]);
+        g.gain.exponentialRampToValueAtTime(0.2, now + cfg[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + cfg[1] + cfg[2]);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + cfg[1]); o.stop(now + cfg[1] + cfg[2] + 0.03);
+      });
+    }
+
+    function haptic(pat) {
+      try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {}
+    }
+
+    function toast(msg, isErr) {
+      var box = document.getElementById('toastBox');
+      var el = document.createElement('div');
+      el.className = 'lux-card px-4 py-2.5 rounded-xl text-xs font-bold text-center animate-lux-in';
+      el.style.borderColor = isErr ? 'var(--rose)' : 'var(--sage)';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(function () { el.remove(); }, 2500);
+    }
+
+    var ICON_SUN = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    var ICON_MOON = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    function syncControls() {
+      document.getElementById('langBtn').textContent = S.getLang() === 'ge' ? 'GE' : 'EN';
+      document.getElementById('themeBtn').innerHTML = S.getTheme() === 'dark' ? ICON_SUN : ICON_MOON;
+    }
+
+    window.handleWaiterLang = function () { S.toggleLang(); syncControls(); renderStationFilter(); render(); };
+    window.handleWaiterTheme = function () { S.toggleTheme(); syncControls(); };
+
+    function renderStationFilter() {
+      var set = {};
+      Object.values(state.metaById).forEach(function (m) {
+        if (m && m.station) set[m.station] = true;
+      });
+      var list = Object.keys(set).sort();
+      state.stations = list;
+      if (state.station !== 'all' && list.indexOf(state.station) === -1) {
+        state.station = 'all';
+        localStorage.setItem('saloon_station', 'all');
+      }
+      var sel = document.getElementById('stationFilter');
+      var opts = ['<option value="all">' + S.esc(S.t('station_filter_all')) + '</option>'].concat(
+        list.map(function (st) { return '<option value="' + S.esc(st) + '">' + S.esc(st) + '</option>'; })
+      );
+      sel.innerHTML = opts.join('');
+      sel.value = state.station;
+    }
+
+    document.getElementById('stationFilter').addEventListener('change', function (e) {
+      state.station = e.target.value || 'all';
+      localStorage.setItem('saloon_station', state.station);
+      render();
+    });
+
+    function enrichedTables() {
+      return state.tables.map(function (tbl) {
+        var meta = state.metaById[tbl.id] || {};
+        return Object.assign({}, tbl, {
+          station: meta.station || 'Main Hall',
+          capacity: Number(meta.capacity) || 4
+        });
+      }).filter(function (tbl) {
+        return state.station === 'all' || tbl.station === state.station;
+      });
+    }
+
+    window.togglePreview = function (id) {
+      state.expandedPreview[id] = !state.expandedPreview[id];
+      render();
+    };
+
+    window.claimTable = async function (id) {
+      haptic([80]);
+      state.claimed[id] = Date.now();
+      render();
+      try {
+        var res = await fetch('/api/tables/' + encodeURIComponent(id) + '/acknowledge', { method: 'POST' });
+        if (!res.ok) throw new Error('err');
+        toast(S.t('toast_claimed'), false);
+      } catch (e) {
+        delete state.claimed[id];
+        toast(S.t('toast_error'), true);
+        render();
+      }
+    };
+
+    window.cleanTable = async function (id) {
+      try {
+        var res = await fetch('/api/tables/' + encodeURIComponent(id) + '/clean', { method: 'POST' });
+        if (!res.ok) throw new Error('err');
+        toast(S.t('toast_clean'), false);
+      } catch (e) {
+        toast(S.t('toast_error'), true);
+      }
+    };
+
+    function render() {
+      var tables = enrichedTables();
+      var summons = tables.filter(function (t) { return t.call_server_alert; });
+      var overdue = tables.filter(function (t) { return t.alert && t.status === 'OCCUPIED' && !t.waiter_visited; });
+      var resets = tables.filter(function (t) { return t.status === 'NEEDS_CLEANING'; });
+      var occupied = tables.filter(function (t) { return t.status === 'OCCUPIED'; });
+
+      document.getElementById('statSummons').textContent = String(summons.length);
+      document.getElementById('statOverdue').textContent = String(overdue.length);
+      document.getElementById('statResets').textContent = String(resets.length);
+      document.getElementById('statOccupied').textContent = String(occupied.length);
+
+      var feedItems = [];
+      tables.forEach(function (tbl) {
+        if (tbl.call_server_alert) feedItems.push({ t: tbl, kind: 'summon', score: 100000 + (tbl.elapsed_seconds || 0) });
+        else if (state.claimed[tbl.id] && tbl.status !== 'FREE') feedItems.push({ t: tbl, kind: 'claimed', score: 500 });
+        else if (tbl.alert && tbl.status === 'OCCUPIED' && !tbl.waiter_visited) feedItems.push({ t: tbl, kind: 'overdue', score: 50000 + (tbl.elapsed_seconds || 0) });
+        else if (tbl.status === 'NEEDS_CLEANING') feedItems.push({ t: tbl, kind: 'reset', score: 20000 });
+      });
+      feedItems.sort(function (a, b) { return b.score - a.score; });
+
+      document.getElementById('feedCount').textContent = feedItems.length + ' ' + S.t('feed_count');
+      var feedEl = document.getElementById('feedList');
+      if (!feedItems.length) {
+        feedEl.innerHTML =
+          '<div class="lux-card p-6 rounded-2xl text-center">' +
+            '<div class="text-2xl mb-1">✓</div>' +
+            '<div class="font-bold text-sm">' + S.esc(S.t('feed_empty_title')) + '</div>' +
+            '<div class="text-xs mt-1" style="color:var(--text-muted);">' + S.esc(S.t('feed_empty_sub')) + '</div>' +
+          '</div>';
+      } else {
+        feedEl.innerHTML = feedItems.map(function (it) {
+          var tbl = it.t;
+          var people = tbl.people_count || 0;
+          var metaLine = S.esc(tbl.name) + ' · ' + S.esc(tbl.station) + ' · ' + S.esc(S.t('seats_ratio', { n: people, cap: tbl.capacity }));
+          if (it.kind === 'summon') {
+            var expanded = !!state.expandedPreview[tbl.id];
+            return (
+              '<article class="lux-card p-4 rounded-2xl space-y-3 pulse-gold" style="border-color:var(--amber);">' +
+                '<div class="flex justify-between items-start gap-2">' +
+                  '<div>' +
+                    '<div class="font-extrabold text-sm" style="color:var(--amber);">✋ ' + S.esc(S.t('summoned_title')) + '</div>' +
+                    '<div class="text-xs mt-0.5" style="color:var(--text-muted);">' + metaLine + '</div>' +
+                  '</div>' +
+                  '<div class="font-mono-lux font-bold text-base" style="color:var(--amber);">' + S.fmtElapsed(tbl.elapsed_seconds || 0) + '</div>' +
+                '</div>' +
+                (expanded
+                  ? '<div class="rounded-xl overflow-hidden aspect-video" style="border:1px solid var(--border);"><img src="/api/snapshot?t=' + Date.now() + '" class="w-full h-full object-cover" /></div>'
+                  : '') +
+                '<div class="flex gap-2">' +
+                  '<button onclick="claimTable(\'' + S.esc(tbl.id) + '\')" class="lux-btn-gold flex-1 py-3 rounded-xl text-sm">' + S.esc(S.t('on_it')) + '</button>' +
+                  '<button onclick="togglePreview(\'' + S.esc(tbl.id) + '\')" class="lux-btn-ghost px-3 py-3 rounded-xl text-xs font-semibold">' + S.esc(S.t(expanded ? 'hide_frame' : 'view_frame')) + '</button>' +
+                '</div>' +
+              '</article>'
+            );
+          }
+          if (it.kind === 'overdue') {
+            return (
+              '<article class="lux-card p-4 rounded-2xl space-y-3 pulse-rose" style="border-color:var(--rose);">' +
+                '<div class="flex justify-between items-start gap-2">' +
+                  '<div>' +
+                    '<div class="font-extrabold text-sm" style="color:var(--rose);">⚠ ' + S.esc(S.t('overdue_title')) + '</div>' +
+                    '<div class="text-xs mt-0.5" style="color:var(--text-muted);">' + metaLine + '</div>' +
+                  '</div>' +
+                  '<div class="font-mono-lux font-bold text-base" style="color:var(--rose);">' + S.fmtElapsed(tbl.elapsed_seconds || 0) + '</div>' +
+                '</div>' +
+                '<button onclick="claimTable(\'' + S.esc(tbl.id) + '\')" class="w-full py-3 rounded-xl text-sm font-bold border-0 cursor-pointer" style="background:var(--rose); color:#fff;">' + S.esc(S.t('attend')) + '</button>' +
+              '</article>'
+            );
+          }
+          if (it.kind === 'reset') {
+            return (
+              '<article class="lux-card p-4 rounded-2xl space-y-3" style="border-color:var(--copper);">' +
+                '<div class="flex justify-between items-start gap-2">' +
+                  '<div>' +
+                    '<div class="font-extrabold text-sm" style="color:var(--copper);">🧹 ' + S.esc(S.t('needs_reset_title')) + '</div>' +
+                    '<div class="text-xs mt-0.5" style="color:var(--text-muted);">' + S.esc(tbl.name) + ' · ' + S.esc(tbl.station) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<button onclick="cleanTable(\'' + S.esc(tbl.id) + '\')" class="w-full py-3 rounded-xl text-sm font-bold border-0 cursor-pointer" style="background:var(--copper); color:#0B0C0E;">' + S.esc(S.t('mark_clean')) + '</button>' +
+              '</article>'
+            );
+          }
+          return (
+            '<article class="lux-card p-3.5 rounded-2xl flex justify-between items-center" style="border-color:var(--sage);">' +
+              '<div><div class="font-bold text-sm" style="color:var(--sage);">✓ ' + S.esc(S.t('claimed_title')) + '</div>' +
+              '<div class="text-xs" style="color:var(--text-muted);">' + metaLine + '</div></div>' +
+              '<span class="text-xs font-mono-lux font-bold" style="color:var(--sage);">' + S.esc(S.t('claimed_sub')) + '</span>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('overviewCount').textContent = tables.length + ' ' + S.t('table_count');
+      document.getElementById('overviewGrid').innerHTML = tables.length ? tables.map(function (tbl) {
+        var col = tbl.status === 'NEEDS_CLEANING' ? 'var(--copper)' : tbl.is_debouncing ? 'var(--amber)' : tbl.status === 'OCCUPIED' ? 'var(--gold)' : 'var(--sage)';
+        var stLabel = tbl.status === 'NEEDS_CLEANING' ? S.t('status_clean') : tbl.is_debouncing ? S.t('status_seating') : tbl.status === 'OCCUPIED' ? S.t('status_occupied') : S.t('status_free');
+        return (
+          '<div class="lux-card p-3.5 rounded-2xl">' +
+            '<div class="flex justify-between items-center gap-2">' +
+              '<span class="font-bold text-sm truncate">' + S.esc(tbl.name) + '</span>' +
+              '<span class="text-[10px] font-mono-lux font-bold px-2 py-0.5 rounded-full" style="color:' + col + '; border:1px solid ' + col + ';">' + S.esc(stLabel) + '</span>' +
+            '</div>' +
+            '<div class="flex justify-between items-center text-[11px] font-mono-lux mt-2" style="color:var(--text-muted);">' +
+              '<span>' + S.esc(tbl.station) + ' · ' + (tbl.people_count || 0) + '/' + tbl.capacity + '</span>' +
+              '<span>' + S.fmtElapsed(tbl.elapsed_seconds || 0) + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('') : '<div class="lux-card p-4 rounded-2xl text-center text-xs col-span-full" style="color:var(--text-muted);">' + S.esc(S.t('no_tables')) + '</div>';
+
+      var evEl = document.getElementById('eventsList');
+      evEl.innerHTML = state.events.length ? state.events.slice(-15).reverse().map(function (ev) {
+        return '<div class="lux-card-elevated px-3 py-2 rounded-xl font-mono-lux text-[10.5px]" style="color:var(--text-muted);">' + S.esc(ev) + '</div>';
+      }).join('') : '<div class="lux-card p-4 rounded-2xl text-center text-xs" style="color:var(--text-muted);">' + S.esc(S.t('no_events')) + '</div>';
+    }
+
+    async function bootstrap() {
+      S.applyI18n();
+      syncControls();
+
+      try {
+        var tables = await (await fetch('/api/tables')).json();
+        tables.forEach(function (t) { state.metaById[t.id] = t; });
+        renderStationFilter();
+      } catch (e) {}
+
+      S.connectWS(function (data) {
+        state.tables = data.tables || [];
+        if (data.alert_threshold) state.alertThreshold = data.alert_threshold;
+        if (data.overlay && Array.isArray(data.overlay.table_polygons)) {
+          data.overlay.table_polygons.forEach(function (t) { state.metaById[t.id] = t; });
+          renderStationFilter();
+        }
+        if (Array.isArray(data.events) && data.events.length) {
+          state.events = state.events.concat(data.events).slice(-30);
+        }
+
+        // Alert detection
+        var nextSum = {}, nextOv = {}, hasNewSum = false, hasNewOv = false;
+        state.tables.forEach(function (t) {
+          if (t.status === 'FREE' || t.status === 'NEEDS_CLEANING') delete state.claimed[t.id];
+          if (t.call_server_alert) { nextSum[t.id] = true; if (!state.prevSummons[t.id]) { hasNewSum = true; delete state.claimed[t.id]; } }
+          if (t.alert && t.status === 'OCCUPIED' && !t.waiter_visited) { nextOv[t.id] = true; if (!state.prevOverdue[t.id]) hasNewOv = true; }
+        });
+        if (state.initialized) {
+          if (hasNewSum) { haptic([150, 60, 150, 60, 200]); chime(); }
+          else if (hasNewOv) chime();
+        }
+        state.prevSummons = nextSum;
+        state.prevOverdue = nextOv;
+        state.initialized = true;
+
+        render();
+      }, function (conn) {
+        var pill = document.getElementById('connPill');
+        var dot = document.getElementById('connDot');
+        var txt = document.getElementById('connText');
+        var c = conn === 'live' ? 'var(--sage)' : conn === 'connecting' ? 'var(--amber)' : 'var(--rose)';
+        pill.style.color = c;
+        dot.style.background = c;
+        txt.textContent = conn === 'live' ? S.t('live_sync') : conn === 'connecting' ? S.t('connecting') : S.t('reconnecting');
+      });
+    }
+
+    bootstrap();
+  })();
+  </script>
+</body>
+</html>

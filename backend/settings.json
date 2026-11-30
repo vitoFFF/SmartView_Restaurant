@@ -1,0 +1,27 @@
+{
+  "venue_preset": "bistro",
+  "alert_threshold_sec": 90.0,
+  "gesture_enabled": false,
+  "privacy_blur": true,
+  "n8n_webhook_url": "http://localhost:5678/webhook/saloon-alert",
+  "android_camera_url": "https://admin:Password314@192.168.100.45:4444",
+  "advanced": {
+    "waiter_detection_mode": "ai_model",
+    "conf": 0.25,
+    "iou": 0.5,
+    "head_offset": 0.2,
+    "tracker": "botsort.yaml",
+    "show_trails": false,
+    "trail_length_sec": 4.0,
+    "trail_thickness": 3.0,
+    "gesture_hold_sec": 2.2,
+    "gesture_detection_mode": "auto",
+    "min_standing_ratio": 0.8,
+    "debounce_seated_sec": null,
+    "debounce_empty_sec": null,
+    "min_dining_sec": null,
+    "min_waiter_dwell": null,
+    "standing_aspect_ratio": null,
+    "kitchen_absence_sec": null
+  }
+}

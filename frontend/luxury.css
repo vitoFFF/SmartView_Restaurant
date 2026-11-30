@@ -1,0 +1,237 @@
+/* Saloon AI — Quiet Luxury Design System */
+:root {
+  --font-sans: 'Noto Sans Georgian', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root,
+html[data-theme="dark"] {
+  --bg: #0B0C0E;
+  --bg-glow-1: rgba(212, 175, 55, 0.08);
+  --bg-glow-2: rgba(52, 211, 153, 0.05);
+  --surface: #121418;
+  --surface-elevated: #181B21;
+  --surface-glass: rgba(18, 20, 24, 0.84);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #F4F1EA;
+  --text-muted: #A1A1AA;
+  --text-faint: #71717A;
+  --gold: #D4AF37;
+  --gold-bright: #E5C158;
+  --gold-soft: rgba(212, 175, 55, 0.14);
+  --sage: #34D399;
+  --sage-soft: rgba(52, 211, 153, 0.12);
+  --amber: #F59E0B;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --rose: #FB7185;
+  --rose-soft: rgba(251, 113, 133, 0.14);
+  --copper: #FB923C;
+  --copper-soft: rgba(251, 146, 60, 0.14);
+  --violet: #A78BFA;
+  --violet-soft: rgba(167, 139, 250, 0.14);
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  --floor-grid: rgba(255, 255, 255, 0.04);
+  color-scheme: dark;
+}
+
+html[data-theme="light"],
+html.light {
+  --bg: #F6F4EF;
+  --bg-glow-1: rgba(154, 123, 44, 0.06);
+  --bg-glow-2: rgba(4, 120, 87, 0.04);
+  --surface: #FFFFFF;
+  --surface-elevated: #FAF8F4;
+  --surface-glass: rgba(255, 255, 255, 0.90);
+  --border: rgba(24, 24, 27, 0.08);
+  --border-strong: rgba(24, 24, 27, 0.15);
+  --text: #18181B;
+  --text-muted: #52525B;
+  --text-faint: #71717A;
+  --gold: #9A7B2C;
+  --gold-bright: #B08D32;
+  --gold-soft: rgba(154, 123, 44, 0.11);
+  --sage: #047857;
+  --sage-soft: rgba(4, 120, 87, 0.10);
+  --amber: #B45309;
+  --amber-soft: rgba(180, 83, 9, 0.10);
+  --rose: #BE123C;
+  --rose-soft: rgba(190, 18, 60, 0.10);
+  --copper: #C2410C;
+  --copper-soft: rgba(194, 65, 12, 0.10);
+  --violet: #6D28D9;
+  --violet-soft: rgba(109, 40, 217, 0.10);
+  --shadow: 0 14px 36px rgba(24, 24, 27, 0.08);
+  --floor-grid: rgba(24, 24, 27, 0.06);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+.font-mono-lux { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.lux-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(680px 340px at 22% 0%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(540px 320px at 88% 92%, var(--bg-glow-2), transparent 70%);
+}
+
+.lux-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.lux-card-elevated {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+.lux-input {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.lux-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+.lux-btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+  color: #0B0C0E;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.18s ease;
+}
+.lux-btn-gold:hover { filter: brightness(1.06); }
+.lux-btn-gold:active { transform: scale(0.98); }
+
+.lux-btn-ghost {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.lux-btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--gold);
+}
+
+.side-rail {
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid var(--border);
+}
+
+.side-nav-item {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.side-nav-item:hover {
+  color: var(--text);
+  background: var(--gold-soft);
+}
+.side-nav-item.active {
+  color: var(--gold);
+  background: var(--gold-soft);
+  border-color: rgba(212, 175, 55, 0.35);
+}
+.side-nav-item::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  box-shadow: var(--shadow);
+  z-index: 60;
+}
+.side-nav-item:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.lux-seg {
+  display: inline-flex;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.lux-seg-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.lux-seg-btn.active {
+  background: var(--gold);
+  color: #0B0C0E;
+}
+
+.custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+
+.animate-lux-in {
+  animation: luxFadeIn 0.18s ease-out forwards;
+}
+@keyframes luxFadeIn {
+  from { opacity: 0; transform: translateY(4px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
