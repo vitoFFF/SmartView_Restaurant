@@ -165,6 +165,17 @@ def stroke_rounded_rect(img: np.ndarray, box, radius: int, color, thickness: int
         cv2.ellipse(img, (ccx, ccy), (r, r), 0, start, end, color, thickness, cv2.LINE_AA)
 
 
+def hex_to_bgr(value: Any, fallback: Tuple[int, int, int] = (212, 182, 6)) -> Tuple[int, int, int]:
+    text = str(value or "").lstrip("#")
+    if len(text) != 6:
+        return fallback
+    try:
+        r, g, b = (int(text[i:i + 2], 16) for i in (0, 2, 4))
+    except ValueError:
+        return fallback
+    return (b, g, r)
+
+
 def draw_flag_hud(
     frame: np.ndarray,
     pts_surf: np.ndarray,
@@ -176,6 +187,7 @@ def draw_flag_hud(
     is_alert: bool,
     is_call_server: bool,
     waiter_visited: bool = False,
+    table_color: Optional[str] = None,
 ) -> None:
     h, w = frame.shape[:2]
     M = cv2.moments(pts_surf)
@@ -229,13 +241,13 @@ def draw_flag_hud(
     y2 = y1 + pill_h
 
     fill_rounded_rect(frame, (x1 + 2, y1 + 3, x2 + 2, y2 + 3), radius, (0, 0, 0), alpha=0.35)
-    cv2.circle(frame, (cx, cy), 3, color_theme, -1, cv2.LINE_AA)
+    cv2.circle(frame, (cx, cy), 3, hex_to_bgr(table_color, color_theme), -1, cv2.LINE_AA)
     cv2.circle(frame, (cx, cy), 5, (255, 255, 255), 1, cv2.LINE_AA)
     cv2.line(frame, (cx, cy), (cx, y2), (255, 255, 255), 1, cv2.LINE_AA)
 
     fill_rounded_rect(frame, (x1, y1, x2, y2), radius, (10, 14, 22), alpha=0.84)
     stroke_rounded_rect(frame, (x1, y1, x2, y2), radius, color_theme, thickness=1)
-    cv2.rectangle(frame, (x1, y1 + radius), (x1 + 3, y2 - radius), color_theme, -1, cv2.LINE_AA)
+    cv2.rectangle(frame, (x1, y1 + radius), (x1 + 3, y2 - radius), hex_to_bgr(table_color, color_theme), -1, cv2.LINE_AA)
 
     draw_hud_text(frame, flag_text, x1 + 11, y1 + (pill_h - text_h) // 2, font_size, stroke=1)
 
@@ -757,7 +769,10 @@ class InferenceWorker:
 
                     cv2.fillPoly(overlay_img, [pts_surf], bgr_semantic)
                     cv2.addWeighted(overlay_img, alpha, frame, 1 - alpha, 0, frame)
-                    cv2.polylines(frame, [pts_surf], isClosed=True, color=bgr_semantic, thickness=thickness, lineType=cv2.LINE_AA)
+                    # Fill = live status. Outline = table identity color, unless urgent.
+                    urgent = is_call_server or is_alert
+                    outline = bgr_semantic if urgent else hex_to_bgr(table.get("color"), bgr_semantic)
+                    cv2.polylines(frame, [pts_surf], isClosed=True, color=outline, thickness=thickness if urgent else 2, lineType=cv2.LINE_AA)
 
                     if self.show_hud:
                         draw_flag_hud(
@@ -771,6 +786,7 @@ class InferenceWorker:
                             is_alert=is_alert,
                             is_call_server=is_call_server,
                             waiter_visited=t_state.get("waiter_visited", False),
+                            table_color=table.get("color"),
                         )
 
             if self.show_boxes:

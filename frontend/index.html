@@ -10,48 +10,57 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="/assets/luxury.css?v=5">
-  <script src="/assets/shared.js?v=5"></script>
+  <link rel="stylesheet" href="/assets/luxury.css?v=7">
+  <link rel="stylesheet" href="/assets/analytics.css?v=1">
+  <script src="/assets/shared.js?v=6"></script>
 </head>
 <body class="min-h-screen overflow-x-hidden">
   <div class="lux-ambient"></div>
 
   <!-- Left Navigation Rail -->
-  <aside class="side-rail fixed left-0 top-0 bottom-0 w-16 z-40 flex flex-col items-center py-4 gap-3">
-    <nav class="flex flex-col items-center gap-1.5 mt-1">
-      <button onclick="setTab('dashboard')" id="side-dash" class="side-nav-item active" data-i18n-tip="nav_dashboard">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+  <aside class="side-rail fixed left-0 top-0 bottom-0 z-40 flex flex-col items-center py-3">
+    <div class="side-brand" aria-hidden="true">S</div>
+    <nav class="side-group">
+      <button type="button" onclick="setTab('dashboard')" id="side-dash" class="side-nav-item active" data-i18n-tip="nav_dashboard">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zM14 13a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z"/></svg>
+        <span class="side-nav-label" data-i18n="rail_live"></span>
       </button>
-      <button onclick="setTab('calibration')" id="side-calib" class="side-nav-item" data-i18n-tip="nav_calibration">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+      <button type="button" onclick="setTab('calibration')" id="side-calib" class="side-nav-item" data-i18n-tip="nav_calibration">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l9-3 5 8-4 8-10-3V7z"/><circle cx="5" cy="7" r="1.6"/><circle cx="14" cy="4" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="15" cy="20" r="1.6"/><circle cx="5" cy="17" r="1.6"/></svg>
+        <span class="side-nav-label" data-i18n="rail_zones"></span>
       </button>
-      <button onclick="openAnalyticsModal()" id="side-analytics" class="side-nav-item" data-i18n-tip="nav_analytics">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+      <button type="button" onclick="openAnalyticsModal()" id="side-analytics" class="side-nav-item" data-i18n-tip="nav_analytics">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V5M17 16v-8"/></svg>
+        <span class="side-nav-label" data-i18n="rail_reports"></span>
       </button>
-      <button onclick="openSettingsModal(false)" id="side-settings" class="side-nav-item" data-i18n-tip="nav_settings">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-      </button>
-      <a href="/waiter" target="_blank" class="side-nav-item" data-i18n-tip="nav_waiter">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+      <div class="side-divider"></div>
+      <a href="/waiter" target="_blank" rel="noopener" class="side-nav-item side-external" data-i18n-tip="nav_waiter">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg>
+        <span class="side-nav-label" data-i18n="rail_waiter"></span>
       </a>
     </nav>
 
-    <div class="mt-auto flex flex-col items-center gap-2">
-      <span id="ws-status-dot" class="w-2.5 h-2.5 rounded-full" style="background:var(--amber);" title="Connecting"></span>
-      <div class="flex flex-col items-center gap-1 p-1 rounded-xl" style="background: var(--surface-elevated); border: 1px solid var(--border);">
-        <button onclick="handleToggleLang()" id="lang-toggle" class="w-8 h-7 rounded-lg text-[10px] font-bold font-mono-lux cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">GE</button>
-        <button onclick="handleToggleTheme()" id="theme-toggle" class="w-8 h-7 rounded-lg flex items-center justify-center cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);"></button>
+    <div class="side-group mt-auto">
+      <button type="button" onclick="openSettingsModal(false)" id="side-settings" class="side-nav-item" data-i18n-tip="nav_settings">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        <span class="side-nav-label" data-i18n="rail_settings"></span>
+      </button>
+      <div class="side-divider"></div>
+      <div class="side-status"><span id="ws-status-dot" class="w-2 h-2 rounded-full" style="background:var(--amber);"></span><span data-i18n="rail_link"></span></div>
+      <div class="side-tools">
+        <button type="button" onclick="handleToggleLang()" id="lang-toggle" class="side-tool font-mono-lux" aria-label="Language">GE</button>
+        <button type="button" onclick="handleToggleTheme()" id="theme-toggle" class="side-tool" aria-label="Theme"></button>
       </div>
     </div>
   </aside>
 
-  <main class="relative z-10 ml-16 p-4 space-y-3.5 max-w-[1920px]">
+  <main class="app-main relative z-10 p-4 space-y-3.5 max-w-[1920px]">
 
     <!-- DASHBOARD VIEW -->
     <div id="view-dashboard" class="space-y-3.5">
 
       <!-- KPI Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="rs-kpis grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="lux-card p-3.5 rounded-2xl flex items-center justify-between">
           <div>
             <div class="text-[10px] font-semibold uppercase tracking-wider font-mono-lux" style="color:var(--text-muted);" data-i18n="kpi_occupancy"></div>
@@ -113,11 +122,11 @@
       </div>
 
       <!-- Floor Viewport + Sidebar -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
+      <div class="rs-main grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
 
         <!-- Left 8 Cols: Quiet Luxury Viewport -->
-        <div class="xl:col-span-8 lux-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-146px)] min-h-[540px]">
-          <div class="px-4 py-2.5 flex items-center justify-between gap-2 flex-shrink-0" style="border-bottom:1px solid var(--border); background:var(--surface-elevated);">
+        <div class="rs-panel rs-floor xl:col-span-8 lux-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-146px)] min-h-[540px]">
+          <div class="rs-bar px-4 py-2.5 flex items-center justify-between gap-2 flex-shrink-0" style="border-bottom:1px solid var(--border); background:var(--surface-elevated);">
             <div class="relative flex items-center gap-2 min-w-0" id="videoPickerWrap">
               <span class="w-2 h-2 rounded-full pulse-soft flex-shrink-0" style="background:var(--sage);"></span>
               <button type="button" onclick="toggleVideoDropdown(event)" id="videoPickerBtn" class="lux-btn-ghost px-2.5 py-1 rounded-lg text-xs font-bold tracking-wide flex items-center gap-1.5 max-w-[270px] truncate" style="border-color:var(--border);">
@@ -190,17 +199,13 @@
         </div>
 
         <!-- Right 4 Cols: Tables & Visual Activity -->
-        <div class="xl:col-span-4 lux-card rounded-2xl p-4 flex flex-col h-[calc(100vh-146px)] min-h-[540px]">
+        <div class="rs-panel rs-tables xl:col-span-4 lux-card rounded-2xl p-4 flex flex-col h-[calc(100vh-146px)] min-h-[540px]">
           <div class="flex justify-between items-center pb-3 flex-shrink-0" style="border-bottom:1px solid var(--border);">
             <div class="lux-seg">
               <button onclick="setSideTab('tables')" id="sidetab-tables" class="lux-seg-btn active" data-i18n="sidetab_tables"></button>
               <button onclick="setSideTab('events')" id="sidetab-events" class="lux-seg-btn" data-i18n="sidetab_events"></button>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="resetLiveFloor()" class="lux-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1" data-i18n-title="reset_live_tip">
-                <span>↺</span><span data-i18n="reset_live_btn"></span>
-              </button>
-              <button onclick="setTab('calibration')" class="text-xs font-semibold cursor-pointer border-0 bg-transparent" style="color:var(--gold);" data-i18n="goto_calibration"></button>
             </div>
           </div>
 
@@ -237,8 +242,8 @@
 
     <!-- CALIBRATION VIEW -->
     <div id="view-calibration" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-3.5">
-      <div class="xl:col-span-8 lux-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-36px)]">
-        <div class="px-4 py-2.5 flex items-center justify-between gap-2 flex-shrink-0" style="border-bottom:1px solid var(--border); background:var(--surface-elevated);">
+      <div class="rs-panel rs-calib xl:col-span-8 lux-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-36px)]">
+        <div class="rs-bar px-4 py-2.5 flex items-center justify-between gap-2 flex-shrink-0" style="border-bottom:1px solid var(--border); background:var(--surface-elevated);">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="font-bold text-xs sm:text-sm truncate" data-i18n="calib_title"></span>
             <select id="calibCameraSelect" onchange="onCalibCameraChange(this.value)" class="lux-input px-2 py-1 rounded-lg text-xs font-mono-lux max-w-[180px]"></select>
@@ -267,7 +272,7 @@
         </div>
       </div>
 
-      <div class="xl:col-span-4 lux-card rounded-2xl p-5 flex flex-col gap-3.5 h-[calc(100vh-36px)]">
+      <div class="rs-panel rs-calib xl:col-span-4 lux-card rounded-2xl p-5 flex flex-col gap-3.5 h-[calc(100vh-36px)]">
         <div id="edit-banner" class="hidden p-2.5 rounded-xl flex items-center justify-between gap-2" style="background:var(--gold-soft); border:1px solid rgba(212,175,55,0.35);">
           <span class="text-xs font-bold truncate" style="color:var(--gold);" id="edit-banner-text"></span>
           <button onclick="cancelEdit()" class="text-[11px] px-2 py-1 rounded-lg lux-btn-ghost" data-i18n="cancel_edit"></button>
@@ -348,6 +353,12 @@
         </div>
 
         <button onclick="saveAllPolygons(true)" class="w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer border-0" style="background:var(--sage); color:#0B0C0E;" data-i18n="save_all_zones"></button>
+
+        <div class="flex gap-2 mt-3">
+          <button onclick="resetLiveFloor()" class="lux-btn-ghost flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1" data-i18n-title="reset_live_tip">
+            <span>↺</span><span data-i18n="reset_live_btn"></span>
+          </button>
+        </div>
       </div>
     </div>
   </main>
@@ -656,54 +667,21 @@
   </div>
 
   <!-- REAL EXECUTIVE ANALYTICS MODAL -->
-  <div id="analytics-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="lux-card rounded-2xl max-w-3xl w-full p-6 space-y-5 animate-lux-in">
-      <div class="flex justify-between items-start pb-3" style="border-bottom:1px solid var(--border);">
-        <div>
-          <h3 class="text-lg font-bold" data-i18n="analytics_title"></h3>
-          <p class="text-xs mt-0.5" style="color:var(--text-muted);" data-i18n="analytics_subtitle"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="resetAnalyticsHistory()" class="lux-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold" style="color:var(--rose);" data-i18n="reset_history_btn"></button>
-          <button onclick="toggleAnalyticsModal(false)" class="text-xl leading-none px-1.5 cursor-pointer border-0 bg-transparent" style="color:var(--text-muted);">&times;</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div class="p-3.5 rounded-xl lux-card-elevated">
-          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_sessions"></div>
-          <div class="text-xl font-extrabold font-mono-lux mt-1" id="stat-sessions">0</div>
-        </div>
-        <div class="p-3.5 rounded-xl lux-card-elevated">
-          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_stay"></div>
-          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--gold);" id="stat-stay">0 min</div>
-        </div>
-        <div class="p-3.5 rounded-xl lux-card-elevated">
-          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_waiter_delay"></div>
-          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--sage);" id="stat-waiter-delay">0s</div>
-        </div>
-        <div class="p-3.5 rounded-xl lux-card-elevated">
-          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_reset_delay"></div>
-          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--copper);" id="stat-reset-delay">0s</div>
-        </div>
-        <div class="p-3.5 rounded-xl lux-card-elevated">
-          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_utilization"></div>
-          <div class="text-xl font-extrabold font-mono-lux mt-1" id="stat-utilization">0%</div>
-        </div>
-        <div class="p-3.5 rounded-xl lux-card-elevated">
-          <div class="text-[10px] font-mono-lux uppercase" style="color:var(--text-muted);" data-i18n="stat_sla"></div>
-          <div class="text-xl font-extrabold font-mono-lux mt-1" style="color:var(--sage);" id="stat-sla">100%</div>
+  <div id="analytics-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="an-title">
+    <div class="an-shell rounded-2xl animate-lux-in" style="border:1px solid var(--border-strong); box-shadow:var(--shadow); position:relative;">
+      <div class="an-head">
+        <div><h3 id="an-title"></h3><p id="an-sub"></p></div>
+        <div class="an-tools">
+          <div class="lux-seg" id="an-range"></div>
+          <select id="an-table-filter" class="lux-input px-2 rounded-lg text-xs"></select>
+          <button type="button" id="an-csv" class="lux-btn-gold px-3 rounded-lg text-xs"></button>
+          <button type="button" id="an-clear" onclick="resetAnalyticsHistory()" class="lux-btn-ghost px-3 rounded-lg text-xs font-semibold" style="color:var(--rose);"></button>
+          <button type="button" id="an-close" onclick="toggleAnalyticsModal(false)">&times;</button>
         </div>
       </div>
-
-      <div class="p-4 rounded-xl lux-card-elevated space-y-3">
-        <div class="flex justify-between items-center text-xs font-mono-lux" style="color:var(--text-muted);">
-          <span data-i18n="chart_title"></span>
-          <span style="color:var(--gold);"><span data-i18n="stat_peak"></span>: <b id="stat-peak-window">N/A</b></span>
-        </div>
-        <div id="analytics-vertical-bars" class="h-44 flex items-end justify-between gap-1.5 pt-4 pb-1" style="border-bottom:1px solid var(--border);"></div>
-      </div>
+      <div id="an-body"></div>
     </div>
+    <div id="an-tip" hidden></div>
   </div>
 
   <script>
@@ -1255,13 +1233,29 @@
       return { stroke: '#34D399', fill: 'rgba(52,211,153,0.10)', badge: '#34D399' };
     }
 
+    function tableColor(tbl) {
+      return /^#[0-9a-f]{6}$/i.test(tbl.color || '') ? tbl.color : '#06B6D4';
+    }
+
+    // Outline = table identity color; alerts take it over so urgency is never hidden.
+    function strokeTableOutline(ctx, tbl, col) {
+      var urgent = tbl.alert || tbl.call_server_alert;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(8,10,14,0.75)';
+      ctx.lineWidth = urgent ? 5.5 : 5;
+      ctx.stroke();
+      ctx.strokeStyle = urgent ? col.stroke : tableColor(tbl);
+      ctx.lineWidth = urgent ? 3.5 : 2.8;
+      ctx.stroke();
+    }
+
     function polyCentroid(pts, w, h) {
       var sx = 0, sy = 0;
       pts.forEach(function (p) { sx += p[0] * w; sy += p[1] * h; });
       return { x: sx / pts.length, y: sy / pts.length };
     }
 
-    function drawPill(ctx, cx, cy, text, accent) {
+    function drawPill(ctx, cx, cy, text, accent, idColor) {
       ctx.font = '700 12px "Noto Sans Georgian", "JetBrains Mono", sans-serif';
       var tw = ctx.measureText(text).width;
       var pw = tw + 20;
@@ -1280,9 +1274,9 @@
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      ctx.fillStyle = accent;
+      ctx.fillStyle = idColor || accent;
       ctx.beginPath();
-      ctx.arc(x + 9, y + ph / 2, 3, 0, Math.PI * 2);
+      ctx.arc(x + 9, y + ph / 2, 4, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#F4F1EA';
@@ -1410,9 +1404,7 @@
         ctx.closePath();
         ctx.fillStyle = col.fill;
         ctx.fill();
-        ctx.strokeStyle = col.stroke;
-        ctx.lineWidth = (tbl.alert || tbl.call_server_alert) ? 2.6 : 1.7;
-        ctx.stroke();
+        strokeTableOutline(ctx, tbl, col); // live view
         ctx.restore();
       });
 
@@ -1485,17 +1477,233 @@
         });
       }
 
+      drawTableFlags(ctx, items, w, h, activeOverlay.detections || []);
+    }
+
+    /* ==============================
+       Table Flags (live view)
+    ============================== */
+    var flagHits = [];
+    var flagMemory = {};
+
+    function flagContent(tbl) {
+      var cap = Number(tbl.capacity) || 4;
+      var time = S.fmtElapsed(tbl.elapsed_seconds || 0);
+      var seats = (tbl.people_count || 0) + '/' + cap;
+      if (tbl.call_server_alert) return S.t('status_call');
+      if (tbl.is_debouncing) return S.t('status_seating');
+      if (tbl.alert) return S.t('status_alert') + ' · ' + time;
+      if (tbl.status === 'NEEDS_CLEANING') return S.t('status_clean');
+      if (tbl.status === 'OCCUPIED') return seats + ' · ' + time;
+      return S.t('status_free') + ' · ' + cap + ' ' + S.t('seats_unit');
+    }
+
+    function overlapArea(a, b) {
+      var x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      var y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      return x > 0 && y > 0 ? x * y : 0;
+    }
+
+    // Picks a spot that stays inside the stage and avoids other flags and tables.
+    function placeFlag(f, placed, anchors, w, h, s) {
+      var best = null;
+      [26, 48, 72, 100, 132].forEach(function (len, li) {
+        [1, -1].forEach(function (dir) {
+          [-1, 1].forEach(function (vert) {
+            var wantX = dir === 1 ? f.ax : f.ax - f.w;
+            var wantY = vert === -1 ? f.ay - len * s - f.h : f.ay + len * s;
+            var box = {
+              x: Math.max(4, Math.min(w - f.w - 4, wantX)),
+              y: Math.max(4, Math.min(h - f.h - 4, wantY)),
+              w: f.w, h: f.h, dir: dir, vert: vert, key: li + ':' + dir + ':' + vert
+            };
+            var cost = len * 2 + (dir === -1 ? 15 : 0) + (vert === 1 ? 140 : 0);
+            cost += (Math.abs(box.x - wantX) + Math.abs(box.y - wantY)) * 6;
+            placed.forEach(function (p) {
+              var area = overlapArea({ x: box.x - 4, y: box.y - 4, w: box.w + 8, h: box.h + 8 }, p);
+              if (area) cost += 2000 + area;
+            });
+            anchors.forEach(function (a) {
+              if (a.x > box.x - 8 && a.x < box.x + box.w + 8 && a.y > box.y - 8 && a.y < box.y + box.h + 8) cost += 900;
+            });
+            if (flagMemory[f.memKey] === box.key) cost -= 60; // prevents flicker
+            if (!best || cost < best.cost) { box.cost = cost; best = box; }
+          });
+        });
+      });
+      flagMemory[f.memKey] = best.key;
+      return best;
+    }
+
+    function flagShape(ctx, b, notch, dir) {
+      var r = 7, x = b.x, y = b.y, x2 = b.x + b.w, y2 = b.y + b.h, mid = y + b.h / 2;
+      ctx.beginPath();
+      if (dir === 1) { // swallowtail on the right
+        ctx.moveTo(x + r, y); ctx.lineTo(x2, y); ctx.lineTo(x2 - notch, mid); ctx.lineTo(x2, y2);
+        ctx.lineTo(x + r, y2); ctx.arcTo(x, y2, x, y2 - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+      } else {         // swallowtail on the left
+        ctx.moveTo(x, y); ctx.lineTo(x2 - r, y); ctx.arcTo(x2, y, x2, y + r, r); ctx.lineTo(x2, y2 - r);
+        ctx.arcTo(x2, y2, x2 - r, y2, r); ctx.lineTo(x, y2); ctx.lineTo(x + notch, mid);
+      }
+      ctx.closePath();
+    }
+
+    // See-through flags while people are close, so nobody is hidden behind them.
+    var FLAG_FADED = 0.75;         // opacity near people (0 = invisible, 1 = solid)
+    var FLAG_FADED_URGENT = 0.85; // alerts stay easier to read
+    var flagFade = {};
+
+    function peopleNearFlag(f, detections, w, h) {
+      var zone = f.tbl.detection_polygon || []; // Seating Ring Margin
+      return detections.some(function (d) {
+        var b = d.box;
+        if (!b || b.length < 4) return false;
+        if (d.table_id === f.tbl.id) return true;
+        var cx = (b[0] + b[2]) / 2;
+        // head, middle or feet inside the seating ring (covers waiters too)
+        if (zone.length >= 3 && [0.2, 0.5, 1].some(function (r) {
+          return pointInPoly(cx, b[1] + (b[3] - b[1]) * r, zone);
+        })) return true;
+        // anyone the flag itself would cover
+        var person = { x: b[0] * w, y: b[1] * h, w: (b[2] - b[0]) * w, h: (b[3] - b[1]) * h };
+        return overlapArea(f.box, person) > f.box.w * f.box.h * 0.08;
+      });
+    }
+
+    function flagOpacity(f, near) {
+      var now = performance.now();
+      var m = flagFade[f.memKey] || (flagFade[f.memKey] = { a: 1, t: now, seen: -1e9 });
+      if (near) m.seen = now;
+      var target = now - m.seen < 900 ? (f.urgent ? FLAG_FADED_URGENT : FLAG_FADED) : 1; // short hold stops flicker
+      m.a += (target - m.a) * Math.min(1, (now - m.t) / 180);
+      m.t = now;
+      return m.a;
+    }
+
+    function drawTableFlags(ctx, items, w, h, detections) {
+      var s = Math.max(0.78, Math.min(1.25, w / 1150));
+      var compact = w < 620;
+      var tiny = w < 460; // phones: number badge only; tap it for details
+      var nameFont = '800 ' + (13 * s).toFixed(1) + 'px "Noto Sans Georgian", "Plus Jakarta Sans", sans-serif';
+      var subFont = '600 ' + (10 * s).toFixed(1) + 'px "Noto Sans Georgian", "JetBrains Mono", sans-serif';
+      var numFont = '800 ' + (15 * s).toFixed(1) + 'px "JetBrains Mono", monospace';
+      var flags = [];
+
       items.forEach(function (tbl) {
         var pts = tbl.surface_polygon && tbl.surface_polygon.length >= 3 ? tbl.surface_polygon : tbl.detection_polygon;
         if (!pts || pts.length < 3) return;
-        var col = getStatusColors(tbl);
         var c = polyCentroid(pts, w, h);
-        var label = tbl.name;
-        if (tbl.call_server_alert) label = '✋ ' + tbl.name;
-        else if (tbl.is_debouncing) label = tbl.name + ' · ...';
-        else if (tbl.status === 'OCCUPIED') label = tbl.name + ' · ' + (tbl.people_count || 0) + 'P · ' + S.fmtElapsed(tbl.elapsed_seconds || 0);
-        else if (tbl.status === 'NEEDS_CLEANING') label = tbl.name + ' · RESET';
-        drawPill(ctx, c.x, c.y, label, col.badge);
+        var name = String(tbl.name || tbl.id);
+        var digits = name.match(/\d+(?=\D*$)/);
+        var f = {
+          tbl: tbl, ax: c.x, ay: c.y, name: name,
+          badge: digits ? digits[0] : name.charAt(0).toUpperCase(),
+          sub: compact ? '' : flagContent(tbl),
+          col: getStatusColors(tbl), id: tableColor(tbl),
+          urgent: !!(tbl.alert || tbl.call_server_alert),
+          memKey: (state.activeCameraId || 'default') + ':' + tbl.id
+        };
+        ctx.font = nameFont;
+        var tw = ctx.measureText(name).width;
+        ctx.font = subFont;
+        // Digits measured as zeros so the flag does not resize every second.
+        tw = Math.max(tw, f.sub ? ctx.measureText(f.sub.replace(/\d/g, '0')).width + 11 * s : 0);
+        f.badgeW = 30 * s;
+        f.notch = 9 * s;
+        f.w = Math.min(w - 8, f.badgeW + tw + 18 * s + f.notch);
+        f.h = (compact ? 26 : 38) * s;
+        if (tiny) { f.name = ''; f.sub = ''; f.w = f.badgeW + f.notch; }
+        flags.push(f);
+      });
+
+      var anchors = flags.map(function (f) { return { x: f.ax, y: f.ay }; });
+      var placed = [];
+      flags.slice().sort(function (a, b) { return (b.urgent - a.urgent) || (a.ay - b.ay) || (a.ax - b.ax); })
+        .forEach(function (f) {
+          f.box = placeFlag(f, placed, anchors, w, h, s);
+          placed.push(f.box);
+        });
+      flags.sort(function (a, b) { return a.urgent - b.urgent; }); // urgent drawn on top
+      flags.forEach(function (f) { f.alpha = flagOpacity(f, peopleNearFlag(f, detections, w, h)); });
+
+      var pulse = (Date.now() % 1200) / 1200;
+      flags.forEach(function (f) { // poles and anchors sit under every flag
+        var b = f.box;
+        var px = b.dir === 1 ? b.x + 1 : b.x + b.w - 1;
+        var py = b.y + b.h / 2 < f.ay ? b.y + b.h : b.y;
+        ctx.save();
+        ctx.globalAlpha = f.alpha;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(f.ax, f.ay); ctx.lineTo(px, py);
+        ctx.strokeStyle = 'rgba(5,7,10,0.65)'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = '#F4F1EA'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(f.ax, f.ay, 9 * s, 4.5 * s, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(5,7,10,0.5)'; ctx.fill();
+        ctx.strokeStyle = f.col.stroke; ctx.lineWidth = 1.8; ctx.stroke();
+        if (f.urgent) {
+          ctx.globalAlpha = (1 - pulse) * f.alpha;
+          ctx.beginPath(); ctx.ellipse(f.ax, f.ay, (9 + 22 * pulse) * s, (4.5 + 11 * pulse) * s, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = f.alpha;
+        }
+        ctx.beginPath(); ctx.arc(f.ax, f.ay, 2.6 * s, 0, Math.PI * 2);
+        ctx.fillStyle = f.id; ctx.fill();
+        ctx.restore();
+      });
+
+      flagHits = [];
+      flags.forEach(function (f) {
+        var b = f.box;
+        var badgeX = b.dir === 1 ? b.x : b.x + b.w - f.badgeW;
+        var textX = b.dir === 1 ? b.x + f.badgeW + 8 * s : b.x + f.notch + 6 * s;
+        var textW = b.w - f.badgeW - f.notch - 12 * s;
+        ctx.save();
+        ctx.globalAlpha = f.alpha;
+        flagShape(ctx, b, f.notch, b.dir);
+        ctx.shadowColor = f.urgent ? f.col.stroke : 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = f.urgent ? 10 + 14 * Math.sin(pulse * Math.PI) : 12;
+        ctx.shadowOffsetY = f.urgent ? 0 : 4;
+        var bg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
+        bg.addColorStop(0, 'rgba(32,36,46,0.95)');
+        bg.addColorStop(1, 'rgba(9,11,15,0.95)');
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = f.id; // identity color block
+        ctx.fillRect(badgeX, b.y, f.badgeW, b.h);
+        ctx.fillStyle = f.col.stroke; // status stripe
+        ctx.fillRect(b.x, b.y + b.h - 3 * s, b.w, 3 * s);
+        ctx.restore();
+
+        flagShape(ctx, b, f.notch, b.dir);
+        ctx.strokeStyle = f.urgent ? f.col.stroke : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = f.urgent ? 2 : 1;
+        ctx.stroke();
+
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.font = numFont;
+        ctx.fillStyle = '#0B0C0E';
+        var rgb = parseInt(f.id.slice(1), 16);
+        if (((rgb >> 16) * 299 + ((rgb >> 8) & 255) * 587 + (rgb & 255) * 114) / 1000 < 120) ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(f.badge, badgeX + f.badgeW / 2, b.y + b.h / 2 - 1, f.badgeW - 4);
+
+        ctx.textAlign = 'left';
+        ctx.font = nameFont;
+        ctx.fillStyle = '#FAF8F5';
+        ctx.fillText(f.name, textX, b.y + (f.sub ? b.h * 0.32 : b.h * 0.47), textW);
+        if (f.sub) {
+          ctx.fillStyle = f.col.stroke;
+          ctx.beginPath(); ctx.arc(textX + 3 * s, b.y + b.h * 0.67, 2.8 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.font = subFont;
+          ctx.fillStyle = f.urgent ? f.col.stroke : '#C9CCD3';
+          ctx.fillText(f.sub, textX + 11 * s, b.y + b.h * 0.68, textW - 11 * s);
+        }
+        ctx.restore();
+        flagHits.push({ x: b.x, y: b.y, w: b.w, h: b.h, tbl: f.tbl });
       });
     }
 
@@ -1570,9 +1778,7 @@
         ctx.shadowBlur = 0;
         ctx.fillStyle = col.fill;
         ctx.fill();
-        ctx.strokeStyle = col.stroke;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+        strokeTableOutline(ctx, tbl, col); // floorplan
         ctx.restore();
 
         var c = polyCentroid(surf, w, h);
@@ -1583,7 +1789,7 @@
           : tbl.status === 'NEEDS_CLEANING'
             ? S.t('status_clean')
             : cap + ' ' + S.t('seats_unit');
-        drawPill(ctx, c.x, c.y - 10, tbl.name, col.badge);
+        drawPill(ctx, c.x, c.y - 10, tbl.name, col.badge, tableColor(tbl));
 
         ctx.save();
         ctx.font = '600 11px "JetBrains Mono", monospace';
@@ -1636,7 +1842,14 @@
       var ny = (ev.clientY - rect.top) / rect.height;
       var items = buildOverlayTables();
       var hit = null;
-      for (var i = 0; i < items.length; i++) {
+      if (ev.target === vectorCanvas) { // flags are clickable, topmost first
+        var fx = ev.clientX - rect.left, fy = ev.clientY - rect.top;
+        for (var j = flagHits.length - 1; j >= 0 && !hit; j--) {
+          var fb = flagHits[j];
+          if (fx >= fb.x && fx <= fb.x + fb.w && fy >= fb.y && fy <= fb.y + fb.h) hit = fb.tbl;
+        }
+      }
+      for (var i = 0; !hit && i < items.length; i++) {
         var poly = (items[i].surface_polygon && items[i].surface_polygon.length >= 3)
           ? items[i].surface_polygon
           : items[i].detection_polygon;
@@ -1844,7 +2057,7 @@
             '<div class="flex justify-between items-start gap-2">' +
               '<div class="min-w-0">' +
                 '<div class="font-bold text-sm flex items-center gap-2 flex-wrap">' +
-                  '<span class="w-2 h-2 rounded-full" style="background:' + accent + ';"></span>' +
+                  '<span class="w-2.5 h-2.5 rounded-full" style="background:' + tableColor(Object.assign({}, meta, tbl)) + ';"></span>' +
                   '<span>' + S.esc(tbl.name) + '</span>' +
                   '<span class="text-[10px] font-mono-lux px-2 py-0.5 rounded-full" style="background:var(--surface); border:1px solid var(--border); color:var(--text-muted);">' + S.esc(station) + '</span>' +
                   '<span class="text-[10px] font-mono-lux px-2 py-0.5 rounded-full" style="background:var(--surface); border:1px solid var(--border); color:var(--text-muted);">' +
@@ -2202,6 +2415,57 @@
       }
     });
 
+    /* Touch calibration: tap adds a point, drag moves a point or pans. Mouse handling is unchanged. */
+    var touchState = null;
+    calibCanvas.style.touchAction = 'none';
+    calibCanvas.addEventListener('touchstart', function (ev) {
+      ev.preventDefault(); // also suppresses emulated mouse events
+      if (ev.touches.length !== 1) { touchState = null; draggingVertex = null; return; }
+      var t = ev.touches[0];
+      var c = canvasNormCoords(t);
+      draggingVertex = findNearVertex(c[0], c[1], c[2] / 2, c[3] / 2); // 24px finger radius
+      touchState = { x: t.clientX, y: t.clientY, lastX: t.clientX, lastY: t.clientY, moved: false };
+    }, { passive: false });
+
+    calibCanvas.addEventListener('touchmove', function (ev) {
+      ev.preventDefault();
+      if (!touchState) return;
+      var t = ev.touches[0];
+      if (Math.abs(t.clientX - touchState.x) + Math.abs(t.clientY - touchState.y) > 8) touchState.moved = true;
+      if (!touchState.moved) return;
+      if (draggingVertex) {
+        var c = canvasNormCoords(t);
+        var arr = draggingVertex.layer === 'detection' ? detPts : draggingVertex.layer === 'waiter' ? waitPts : surfPts;
+        arr[draggingVertex.idx] = [c[0], c[1]];
+        drawCalib();
+      } else { // pan the zoomed image, then the page
+        var dx = touchState.lastX - t.clientX, dy = touchState.lastY - t.clientY;
+        var before = calibViewport.scrollTop;
+        calibViewport.scrollLeft += dx;
+        calibViewport.scrollTop += dy;
+        if (calibViewport.scrollTop === before) window.scrollBy(0, dy);
+      }
+      touchState.lastX = t.clientX;
+      touchState.lastY = t.clientY;
+    }, { passive: false });
+
+    calibCanvas.addEventListener('touchend', function (ev) {
+      ev.preventDefault();
+      if (!touchState) return;
+      if (draggingVertex) {
+        if (touchState.moved && draggingVertex.layer === 'surface') scheduleAutoRings();
+      } else if (!touchState.moved) {
+        var c = canvasNormCoords(ev.changedTouches[0]);
+        getActiveLayerPts().push([c[0], c[1]]);
+        drawCalib();
+        if (editLayer === 'surface') scheduleAutoRings();
+      }
+      draggingVertex = null;
+      touchState = null;
+    }, { passive: false });
+
+    calibCanvas.addEventListener('touchcancel', function () { draggingVertex = null; touchState = null; });
+
     window.undoLastPoint = function () {
       getActiveLayerPts().pop();
       drawCalib();
@@ -2348,6 +2612,8 @@
     };
 
     window.deleteTable = async function (id) {
+      var target = state.configuredTables.find(function (t) { return t.id === id; });
+      if (!confirm(S.t('confirm_delete_table') + (target ? ' (' + target.name + ')' : ''))) return;
       state.configuredTables = state.configuredTables.filter(function (t) { return t.id !== id; });
       if (editingTableId === id) cancelEdit();
       renderConfigList();
@@ -2379,11 +2645,17 @@
 
     window.saveAllPolygons = async function (goBack) {
       rebuildMetaMap();
-      await fetch('/api/tables', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state.configuredTables)
-      });
+      try {
+        var res = await fetch('/api/tables', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.configuredTables)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+      } catch (e) {
+        alert(S.t('save_failed'));
+        return;
+      }
       if (goBack) setTab('dashboard');
     };
 
@@ -2805,42 +3077,6 @@
     /* ==============================
        Real SQLite Analytics Modal
     ============================== */
-    window.openAnalyticsModal = async function () {
-      document.getElementById('analytics-modal').classList.remove('hidden');
-      try {
-        var d = await (await fetch('/api/analytics')).json();
-        document.getElementById('stat-sessions').textContent = String(d.total_sessions || 0);
-        document.getElementById('stat-stay').textContent = (d.avg_stay_minutes || 0) + ' min';
-        document.getElementById('stat-waiter-delay').textContent = (d.avg_waiter_delay_sec || 0) + 's';
-        document.getElementById('stat-reset-delay').textContent = (d.avg_reset_delay_sec || 0) + 's';
-        document.getElementById('stat-utilization').textContent = (d.seat_utilization_pct || 0) + '%';
-        document.getElementById('stat-sla').textContent = (d.sla_compliance_rate != null ? d.sla_compliance_rate : 100) + '%';
-        document.getElementById('stat-peak-window').textContent = d.peak_window || 'N/A';
-
-        var stats = d.hourly_stats || {};
-        var entries = Object.entries(stats);
-        var active = entries.filter(function (kv) { return kv[1] > 0; });
-        var display = active.length ? entries.slice(Math.max(0, entries.findIndex(function (k) { return k[1] > 0; }) - 1), entries.length) : entries.slice(10, 24);
-        var maxVal = Math.max(1, Math.max.apply(null, display.map(function (kv) { return kv[1]; })));
-
-        document.getElementById('analytics-vertical-bars').innerHTML = display.map(function (kv) {
-          var h = Math.round((kv[1] / maxVal) * 100);
-          var isPeak = kv[1] > 0 && kv[1] >= maxVal * 0.8;
-          return (
-            '<div class="flex-1 flex flex-col items-center justify-end h-full gap-1 group">' +
-              '<span class="text-[9px] font-mono-lux opacity-0 group-hover:opacity-100 transition-opacity" style="color:var(--text);">' + kv[1] + '</span>' +
-              '<div class="w-full rounded-t transition-all duration-300" style="height:' + Math.max(4, h) + '%; background:' + (isPeak ? 'var(--gold)' : 'var(--border-strong)') + ';"></div>' +
-              '<span class="text-[9px] font-mono-lux" style="color:var(--text-faint);">' + kv[0].slice(0, 2) + '</span>' +
-            '</div>'
-          );
-        }).join('');
-      } catch (e) {}
-    };
-
-    window.toggleAnalyticsModal = function (show) {
-      document.getElementById('analytics-modal').classList.toggle('hidden', !show);
-    };
-
     /* ==============================
        Boot & WebSocket Sync
     ============================== */
@@ -2969,5 +3205,6 @@
     bootstrap();
   })();
   </script>
+  <script src="/assets/analytics.js?v=1"></script>
 </body>
 </html>

@@ -13,6 +13,10 @@ def get_analytics(c: AppContainer = Depends(get_container)):
         total_seats = sum(int(t.get("capacity") or 4) for t in c.vision.tables)
     return c.db.get_analytics_summary(total_seats=total_seats)
 
+@router.get("/api/analytics/sessions")
+def get_analytics_sessions(c: AppContainer = Depends(get_container)):
+    return {"sessions": c.db.get_sessions()}
+
 @router.post("/api/analytics/reset")
 def reset_analytics(c: AppContainer = Depends(get_container)):
     c.db.clear_all()

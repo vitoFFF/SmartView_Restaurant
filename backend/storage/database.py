@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from backend.config import DB_PATH, LEGACY_HISTORY_PATH
 
@@ -234,6 +234,20 @@ class HistoryDatabase:
             "hourly_stats": hourly_counts,
             "by_station": by_station,
         }
+
+    def get_sessions(self, limit: int = 20000) -> List[Dict[str, Any]]:
+        """Newest completed visits, read-only, for the analytics report."""
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT table_id, table_name, camera_id, station, started_at, vacated_at,
+                       dwell_duration_seconds, max_guests, first_waiter_delay_sec,
+                       reset_delay_sec, had_overdue_alert, created_epoch
+                FROM sessions ORDER BY created_epoch DESC LIMIT ?
+                """,
+                (int(limit),),
+            ).fetchall()
+        return [dict(r) for r in rows]
 
     def clear_all(self) -> None:
         with self._lock:

@@ -1,5 +1,5 @@
 {
-  "operation_mode": "multi",
+  "operation_mode": "single",
   "active_camera_id": "default",
   "performance_preset": "rush",
   "target_ai_fps": 10.0,
